@@ -255,6 +255,7 @@
       "or_separator": "Ou",
       "password_confirm_label": "Confirmer le mot de passe",
       "password_label": "Mot de passe",
+      "proconnect_only_description": "L'adresse <strong>{{email}}</strong> est associée à un domaine compatible ProConnect",
       "terms_of_service": "J'accepte les <a>Conditions d'utilisation</a>",
       "username_available": "Ce nom d'utilisateur est disponible",
       "username_check_failed": "Nous n'avons pas pu vérifier si ce nom d'utilisateur est disponible.",

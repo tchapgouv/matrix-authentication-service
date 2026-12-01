@@ -85,16 +85,21 @@ const schema = v.object({
 
 type Data = v.InferOutput<typeof schema>;
 
-const RegisterPage: React.FC<{ data: Data }> = ({ data }) =>
-  // :tchap: when the email domain is ProConnect-only (the register page
-  // mounts the island with data-proconnect-only="true"), registration goes
-  // through the ProConnect button only, so the island switches to the
-  // providers-only form instead of the password form
-  data.proconnectOnly === "true" || !data.features.password_registration ? (
+const RegisterPage: React.FC<{ data: Data }> = ({ data }) => {
+  // :tchap: the server prefills the email form field with the login hint of
+  // the OAuth2 grant, so the ProConnect-only notice can be rendered from it
+  const proconnectLoginHint = data.form.fields.email?.value ?? undefined;
+  // :tchap: when the email domain is ProConnect-only registration goes
+  // through the ProConnect button only
+  return data.proconnectOnly === "true" || // :tchap: end
+    !data.features.password_registration ? (
     <ProvidersOnlyForm
       csrfToken={data.csrfToken}
       providers={data.providers}
       loginLink={data.loginLink}
+      // :tchap: login hint email for the ProConnect-only notice
+      proconnectLoginHint={proconnectLoginHint}
+      // :tchap: end
     />
   ) : (
     <PasswordRegisterForm
@@ -108,8 +113,12 @@ const RegisterPage: React.FC<{ data: Data }> = ({ data }) =>
       fields={data.form.fields}
       providers={data.providers}
       loginLink={data.loginLink}
+      // :tchap: login hint email for the ProConnect-only notice
+      proconnectLoginHint={proconnectLoginHint}
+      // :tchap: end
     />
   );
+};
 
 void mountIsland({
   id: "register-form",

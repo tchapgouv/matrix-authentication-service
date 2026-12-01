@@ -303,9 +303,11 @@ Files:
 - [crates/policy/src/lib.rs](../crates/policy/src/lib.rs) (`evaluate_register_proconnect_only`)
 - [crates/handlers/src/views/register/mod.rs](../crates/handlers/src/views/register/mod.rs) (policy evaluation, login hint passed to the template)
 - [crates/templates/src/context.rs](../crates/templates/src/context.rs) (`RegisterContext.proconnect_only`, `RegisterContext.proconnect_login_hint`)
-- [frontend/src/entrypoints/register.tsx](../frontend/src/entrypoints/register.tsx) (reads the ProConnect-only mount flag, switches to the providers-only form)
-- [tchap/resources/templates/pages/register/index.html](../tchap/resources/templates/pages/register/index.html) (email/password form not mounted, explanatory block)
-- [tchap/resources/translations/fr.json](../tchap/resources/translations/fr.json) / [en.json](../tchap/resources/translations/en.json) (`mas.register.proconnect_only.*`)
+- [frontend/src/entrypoints/register.tsx](../frontend/src/entrypoints/register.tsx) (reads the ProConnect-only mount flag, switches to the providers-only form; the ProConnect-only notice reads the login hint from the prefilled email form field)
+- [frontend/src/components/RegisterForm/RegisterForm.tsx](../frontend/src/components/RegisterForm/RegisterForm.tsx) (`ProconnectButton`, and `ProconnectOnlyNotice` — the explanatory block — rendered from the prefilled `email` form field)
+- [frontend/locales/fr.json](../frontend/locales/fr.json) / [en.json](../frontend/locales/en.json) (`frontend.register.proconnect_only_description`)
+- [tchap/resources/templates/pages/register/index.html](../tchap/resources/templates/pages/register/index.html) (mounts the register island with `data-proconnect-only`; the explanatory block itself is rendered by the island)
+- [tchap/resources/translations/fr.json](../tchap/resources/translations/fr.json) / [en.json](../tchap/resources/translations/en.json) (`mas.register.proconnect_only.*`, kept for the server-rendered pages)
 
 ### 18. Optional policy data reload kill switch
 

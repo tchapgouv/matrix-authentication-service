@@ -23,20 +23,15 @@ Please see LICENSE files in the repository root for full details.
 
     <div class="header">
       <h1 class="title">{{ _("action.create_account") }}</h1>
-      <!-- :tchap: when the email domain is ProConnect-only, explain that the
-           account must be created through ProConnect -->
-      {% if proconnect_login_hint %}
-      <p class="text">{{ _("mas.register.proconnect_only.description", email=proconnect_login_hint) }}</p>
-      <span class="email-box">{{ proconnect_login_hint | split('@') | last }}</span>
-      {% endif %}
-      <!-- :tchap: -->
     </div>
   </header>
 
-  <!-- :tchap: add data-proconnect-only attribute -->
+  <!-- :tchap: add data-proconnect-only attribute; the explanatory block
+       (description + email domain box) is rendered by the register island from
+       the email form field, prefilled server-side with the login hint -->
   <div id="register-form"
        data-csrf-token="{{ csrf_token }}"
-       data-proconnect-only="{{ proconnect_only }}" 
+       data-proconnect-only="{{ proconnect_only }}"
        {%- if captcha_config %} data-captcha-config='{{ captcha_config | tojson }}'{% endif %}
        data-branding='{{ branding | tojson }}'
        data-features='{{ features | tojson }}'

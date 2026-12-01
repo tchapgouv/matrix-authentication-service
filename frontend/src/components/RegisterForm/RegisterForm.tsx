@@ -93,6 +93,24 @@ const ProconnectButton: React.FC<{ providers: Provider[] }> = ({
   );
 };
 //:tchap: end
+//:tchap: explanatory block shown when the page was reached with a login hint
+const ProconnectOnlyNotice: React.FC<{ loginHint: string }> = ({
+  loginHint,
+}) => {
+  return (
+    <>
+      <p className="text-center cpd-text-secondary">
+        <Trans
+          i18nKey="frontend.register.proconnect_only_description"
+          values={{ email: loginHint }}
+          components={{ strong: <strong /> }}
+        />
+      </p>
+      <span className="email-box">{loginHint.split("@").at(-1)}</span>
+    </>
+  );
+};
+//:tchap: end
 
 const LoginLink: React.FC<{ href: string }> = ({ href }) => {
   const { t } = useTranslation();
@@ -126,6 +144,9 @@ export const PasswordRegisterForm: React.FC<{
   fields: Partial<Record<string, FieldState>>;
   providers: Provider[];
   loginLink: string;
+  //:tchap: login hint email, displayed above the form when present
+  proconnectLoginHint?: string;
+  //:tchap: end
 }> = ({
   csrfToken,
   serverName,
@@ -137,6 +158,9 @@ export const PasswordRegisterForm: React.FC<{
   fields,
   providers,
   loginLink,
+  //:tchap: login hint email, displayed above the form when present
+  proconnectLoginHint,
+  //:tchap: end
 }) => {
   const { t } = useTranslation();
   // `null` until the widget has mounted; the handle reports `valid: true`
@@ -228,6 +252,12 @@ export const PasswordRegisterForm: React.FC<{
         </div>
       ))}
 
+      {/* :tchap: explanatory block when the page was reached with a login hint */}
+      {proconnectLoginHint && step !== "password" && (
+        <ProconnectOnlyNotice loginHint={proconnectLoginHint} />
+      )}
+      {/* :tchap: end */}
+
       {/* :tchap: Tchap registration is email-based, deactivate usernamefield*/}
       {false && (
         <UsernameField
@@ -249,6 +279,7 @@ export const PasswordRegisterForm: React.FC<{
               <Form.TextControl
                 type="email"
                 required
+                readOnly
                 autoComplete="email"
                 defaultValue={fields.email?.value ?? ""}
                 autoFocus={advanced}
@@ -363,9 +394,17 @@ export const ProvidersOnlyForm: React.FC<{
   csrfToken: string;
   providers: Provider[];
   loginLink: string;
-}> = ({ csrfToken, providers, loginLink }) => (
+  //:tchap: login hint email, displayed above the ProConnect button when present
+  proconnectLoginHint?: string;
+  //:tchap: end
+}> = ({ csrfToken, providers, loginLink, proconnectLoginHint }) => (
   <Form.Root method="POST">
     <input type="hidden" name="csrf" value={csrfToken} />
+    {/* :tchap: explanatory block when the page was reached with a login hint */}
+    {proconnectLoginHint && (
+      <ProconnectOnlyNotice loginHint={proconnectLoginHint} />
+    )}
+    {/* :tchap: end */}
     {/* :tchap: replace by custom button ProconnectButton
         could it be done with css?
         <ProviderButtons providers={providers} />
