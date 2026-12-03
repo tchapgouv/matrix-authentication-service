@@ -155,6 +155,7 @@ pub async fn policy_factory_from_config(
         email: config.email_entrypoint.clone(),
         //:tchap:
         register_proconnect_only: "register/proconnect_only".to_owned(),
+        login_proconnect_only: "login/proconnect_only".to_owned(),
         //:tchap:end
     };
 
