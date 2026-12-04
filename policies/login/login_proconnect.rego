@@ -9,7 +9,7 @@ import rego.v1
 
 # METADATA
 # schemas:
-#   - input: schema["register_proconnect_only_input"]
+#   - input: schema["login_proconnect_only_domains"]
 # entrypoint: true
 default proconnect_only := false
 

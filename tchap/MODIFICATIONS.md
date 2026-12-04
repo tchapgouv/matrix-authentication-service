@@ -336,27 +336,15 @@ authentication is refused:
   password" link and the form separator are hidden, and an explanatory notice
   is shown above the ProConnect button (email address + matched domain in a
   centered box).
-- `POST /login`: the submission is rejected with a `Policy` form error before
-  any user lookup or password hashing (defense in depth against manual form
-  submissions).
-- `POST /recover`: the password reset request is rejected with a `Policy`
-  error on the email field (a reset would produce an unusable password).
 
 The data lives in a **separate key** from the registration one
 (`login_proconnect_only_domains` vs `register_proconnect_only_domains`) so both
 gates can be rolled out domain by domain, independently. Regexes are matched
-**unanchored** by OPA's `regex.match` against the lowercased email domain —
-anchored `^…$` patterns are strongly recommended (a bare `ac-versailles\.fr`
-pattern would also match `notac-versailles.fr`). An MXID (`@user:server`)
-submitted as username also contains `@`; anchored patterns keep that harmless.
+**unanchored** by OPA's `regex.match` against the lowercased email domain.
 
 Data is managed via the admin API (`POST /api/admin/v1/policy-data`, hot
 reloaded through the `ArcSwap` + 1-minute DB poll) or as a startup default in
 the YAML `policy.data` section; absence of the key defaults to no gating.
-
-Known limitation (TODO in code): `set_password` and `set_password_by_recovery`
-GraphQL mutations remain available to users of ProConnect-only domains; a
-follow-up should reject password changes for those domains.
 
 Files:
 - [policies/login/login_proconnect.rego](../policies/login/login_proconnect.rego) (`login/proconnect_only` policy entrypoint)
@@ -364,8 +352,7 @@ Files:
 - [policies/Makefile](../policies/Makefile) (Tchap inputs + entrypoints)
 - [crates/policy/src/lib.rs](../crates/policy/src/lib.rs) (`evaluate_login_proconnect_only`)
 - [crates/cli/src/util.rs](../crates/cli/src/util.rs) / [crates/handlers/src/test_utils.rs](../crates/handlers/src/test_utils.rs) (entrypoint wiring)
-- [crates/handlers/src/views/login.rs](../crates/handlers/src/views/login.rs) (GET evaluation, POST enforcement)
-- [crates/handlers/src/views/recovery/start.rs](../crates/handlers/src/views/recovery/start.rs) (recovery enforcement)
+- [crates/handlers/src/views/login.rs](../crates/handlers/src/views/login.rs) (GET evaluation)
 - [crates/tchap/src/lib.rs](../crates/tchap/src/lib.rs) (`proconnect_only_login_message`, `proconnect_only_recovery_message`)
 - [crates/templates/src/context.rs](../crates/templates/src/context.rs) (`LoginContext.proconnect_only`, `LoginContext.proconnect_login_hint`)
 - [tchap/resources/templates/pages/login.html](../tchap/resources/templates/pages/login.html) (hidden password form + notice)
