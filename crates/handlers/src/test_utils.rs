@@ -90,6 +90,7 @@ pub(crate) async fn policy_factory(
         email: "email/violation".to_owned(),
         //:tchap:
         register_proconnect_only: "register/proconnect_only".to_owned(),
+        login_proconnect_only: "login/proconnect_only".to_owned(),
         //:tchap:end
     };
 

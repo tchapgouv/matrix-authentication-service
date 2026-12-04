@@ -29,6 +29,17 @@ Please see LICENSE in the repository root for full details.
     {% endif %}
   </header>
 
+  <!-- #tchap# ProConnect-only notice: the password form is hidden, explain why -->
+  {% if proconnect_login_hint %}
+    <div class="cpd-form-root">
+      <p class="text-center cpd-text-secondary">
+        {{ _("mas.login.proconnect_only.description", email=proconnect_login_hint) }}
+      </p>
+      <span class="email-box">{{ proconnect_login_hint.split("@")[-1] }}</span>
+    </div>
+  {% endif %}
+  <!-- #tchap# end -->
+
   {% set params = next["params"] | default({}) | to_params(prefix="?") %}
   {% for provider in providers %}
     {% set name = provider.human_name or (provider.issuer | simplify_url(keep_path=True)) or provider.id %}
@@ -55,6 +66,9 @@ Please see LICENSE in the repository root for full details.
   {% endfor %}
   <!-- #tchap# end -->
 
+  <!-- #tchap# Show the password form only when not proconnect_only -->
+  {% if not proconnect_only %}
+  <!-- #tchap# end -->
   {{ field.separator() }}
   <form method="POST" class="flex flex-col gap-10">
     <div class="cpd-form-root">
@@ -112,4 +126,6 @@ Please see LICENSE in the repository root for full details.
       </div>
     {% endif %}
   </form>
+   {% endif %}
+  <!-- #tchap# end -->
 {% endblock content %}

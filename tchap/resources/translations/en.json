@@ -536,6 +536,9 @@
       "username_or_email": "Username or Email",
       "@username_or_email": {
         "context": "pages/login.html:72:37-69"
+      },
+      "proconnect_only": {
+        "description": "The address <strong>%(email)s</strong> belongs to a ProConnect-compatible domain"
       }
     },
     "navbar": {
