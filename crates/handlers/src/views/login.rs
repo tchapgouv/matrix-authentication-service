@@ -75,6 +75,8 @@ pub(crate) async fn get(
     State(site_config): State<SiteConfig>,
     //:tchap: Tchap config, used to filter the upstream providers shown on the login page
     State(tchap_config): State<TchapConfig>,
+    //:tchap: the login page evaluates the ProConnect-only policy
+    mut policy: mas_policy::Policy,
     //:tchap:end
     State(homeserver): State<Arc<dyn HomeserverConnection>>,
     mut repo: BoxRepository,
@@ -116,6 +118,27 @@ pub(crate) async fn get(
     let providers = tchap::filter_login_button_providers(providers, &tchap_config);
     //:tchap:end
 
+    //:tchap: evaluate the ProConnect-only policy on the login_hint email domain
+    let (proconnect_only, proconnect_login_hint) = if site_config.login_with_email_allowed {
+        match query_login_hint.parse_login_hint(homeserver.homeserver()) {
+            LoginHint::Email(email) => {
+                let email = email.to_string();
+                (
+                    policy
+                        .evaluate_login_proconnect_only(mas_policy::RegisterProconnectOnlyInput {
+                            email: &email,
+                        })
+                        .await?,
+                    Some(email),
+                )
+            }
+            _ => (false, None),
+        }
+    } else {
+        (false, None)
+    };
+    //:tchap: end
+
     // If password-based login is disabled, and there is only one upstream provider,
     // we can directly start an authorization flow
     if !site_config.password_login_enabled && providers.len() == 1 {
@@ -144,6 +167,9 @@ pub(crate) async fn get(
         query_login_hint,
         //:tchap: pass the Tchap config to filter the provider buttons
         &tchap_config,
+        //:tchap: ProConnect-only verdict and login hint email for the notice
+        proconnect_only,
+        proconnect_login_hint.as_deref(),
         //:tchap:end
     )
     .await
@@ -161,7 +187,11 @@ pub(crate) async fn post(
     State(homeserver): State<Arc<dyn HomeserverConnection>>,
     //:tchap: add tchap to the state with site_config as a tuple to stay under the limit of 16
     //:tchap: arguments
-    (State(site_config), State(tchap_config)): (State<SiteConfig>, State<TchapConfig>),
+    (State(site_config), State(tchap_config), mut policy): (
+        State<SiteConfig>,
+        State<TchapConfig>,
+        mas_policy::Policy,
+    ),
     //:tchap:end
     mut repo: BoxRepository,
     activity_tracker: BoundActivityTracker,
@@ -179,6 +209,25 @@ pub(crate) async fn post(
 
     let form = cookie_jar.verify_form(&clock, form)?;
 
+    //:tchap:
+    // Evaluate the ProConnect-only policy on the login_hint email domain.
+    // Note: an MXID (`@user:server`) also contains '@' — anchored patterns
+    // in the policy data keep that harmless.
+    let proconnect_only = if site_config.login_with_email_allowed && form.username.contains('@') {
+        policy
+            .evaluate_login_proconnect_only(mas_policy::RegisterProconnectOnlyInput {
+                email: &form.username,
+            })
+            .await?
+    } else {
+        false
+    };
+    let proconnect_login_hint = if proconnect_only {
+        Some(form.username.as_str())
+    } else {
+        None
+    };
+    //:tchap: end
     // Validate the form
     let mut form_state = form.to_form_state();
 
@@ -207,6 +256,9 @@ pub(crate) async fn post(
             query_login_hint,
             //:tchap: pass the Tchap config to filter the provider buttons
             &tchap_config,
+            //:tchap: ProConnect-only verdict and login hint email for the notice
+            proconnect_only,
+            proconnect_login_hint,
             //:tchap:end
         )
         .await;
@@ -260,6 +312,9 @@ pub(crate) async fn post(
                 query_login_hint,
                 //:tchap: pass the Tchap config to filter the provider buttons
                 &tchap_config,
+                //:tchap: ProConnect-only verdict and login hint email for the notice
+                proconnect_only,
+                proconnect_login_hint,
                 //:tchap:end
             )
             .await;
@@ -292,6 +347,9 @@ pub(crate) async fn post(
             query_login_hint,
             //:tchap: pass the Tchap config to filter the provider buttons
             &tchap_config,
+            //:tchap: ProConnect-only verdict and login hint email for the notice
+            proconnect_only,
+            proconnect_login_hint,
             //:tchap:end
         )
         .await;
@@ -316,6 +374,9 @@ pub(crate) async fn post(
             query_login_hint,
             //:tchap: pass the Tchap config to filter the provider buttons
             &tchap_config,
+            //:tchap: ProConnect-only verdict and login hint email for the notice
+            proconnect_only,
+            proconnect_login_hint,
             //:tchap:end
         )
         .await;
@@ -342,6 +403,9 @@ pub(crate) async fn post(
             query_login_hint,
             //:tchap: pass the Tchap config to filter the provider buttons
             &tchap_config,
+            //:tchap: ProConnect-only verdict and login hint email for the notice
+            proconnect_only,
+            proconnect_login_hint,
             //:tchap:end
         )
         .await;
@@ -391,6 +455,9 @@ pub(crate) async fn post(
                 query_login_hint,
                 //:tchap: pass the Tchap config to filter the provider buttons
                 &tchap_config,
+                //:tchap: ProConnect-only verdict and login hint email for the notice
+                proconnect_only,
+                proconnect_login_hint,
                 //:tchap:end
             )
             .await;
@@ -522,6 +589,9 @@ async fn render(
     query_login_hint: QueryLoginHint,
     //:tchap: used to filter the upstream providers shown on the login page
     tchap_config: &TchapConfig,
+    //:tchap: ProConnect-only verdict and login hint email for the notice
+    proconnect_only: bool,
+    proconnect_login_hint: Option<&str>,
     //:tchap:end
 ) -> Result<Response, InternalError> {
     let (csrf_token, cookie_jar) = cookie_jar.csrf_token(clock, rng);
@@ -545,6 +615,12 @@ async fn render(
     } else {
         ctx
     };
+    //:tchap: the Tchap login template hides the password form and shows the
+    //:tchap: ProConnect-only notice when the login_hint domain is gated
+    let ctx = ctx
+        .with_proconnect_only(proconnect_only)
+        .with_proconnect_login_hint(proconnect_login_hint.map(str::to_owned));
+    //:tchap: end
     let ctx = ctx.with_csrf(csrf_token.form_value()).with_language(locale);
 
     let content = templates.render_login(&ctx)?;
@@ -1458,4 +1534,5 @@ mod test {
             response.body()
         );
     }
+    //:tchap: end
 }
