@@ -141,17 +141,6 @@ if [ "$SERVER_COMMAND" = "server" ]; then
     if curl -sf --max-time 2 -o /dev/null "$HEALTH_URL"; then
         echo "MAS server is up."
     fi
-
-    cargo run -- manage register-user $ADMIN_USERNAME --admin --yes  \
-    --ignore-password-complexity --password "admin" --email "$ADMIN_USERNAME@tchapgouv.com" \
-    -c $MAS_TCHAP_HOME/tmp/config.local.dev.yaml  \
-    || echo "Warning: register-user failed (user '$ADMIN_USERNAME' may already exist). Continuing anyway..."
-
-
-    # This command requires the server to be up
-    cargo run -- manage issue-compatibility-token $ADMIN_USERNAME --yes-i-want-to-grant-synapse-admin-privileges \
-        -c $MAS_TCHAP_HOME/tmp/config.local.dev.yaml \
-        || echo "Warning: issue-compatibility-token failed. Continuing anyway..."
 fi
 
 echo "MAS initialization completed successfully!"
