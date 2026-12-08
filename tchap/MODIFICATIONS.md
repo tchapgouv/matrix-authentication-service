@@ -38,6 +38,7 @@ do not need tags.
 | 16 | Deactivated account recovery email | `crates/tasks/src/recovery.rs`, `crates/tchap/src/recovery_email.rs`, `crates/templates/src/lib.rs`, `crates/templates/src/context.rs`, `crates/email/src/mailer.rs`, `templates/emails/recovery_deactivated.*`, `tchap/resources/templates/emails/recovery_deactivated.*` |
 | 17 | ProConnect-only registration | `policies/register/register_proconnect.rego`, `crates/policy/src/lib.rs`, `crates/handlers/src/views/register/mod.rs`, `crates/templates/src/context.rs`, `tchap/resources/templates/pages/register/index.html`, `tchap/resources/translations/{fr,en}.json` |
 | 18 | Optional policy data reload kill switch | `crates/cli/src/util.rs` |
+| 19 | SSO email/displayname sync on login (feature-flagged) | `crates/handlers/src/upstream_oauth2/link.rs`, `crates/config/src/sections/tchap.rs`, `crates/data-model/src/tchap_config.rs`, `crates/cli/src/commands/server.rs`, `crates/tchap/src/test_utils.rs`, `tchap/conf/config.yaml.j2` |
 
 ## Detail sections
 
@@ -322,6 +323,26 @@ never update dynamic policy data at runtime.
 
 Files:
 - [crates/cli/src/util.rs](../crates/cli/src/util.rs) (env-var gate in `load_policy_factory_dynamic_data_continuously`)
+
+### 19. SSO email/displayname sync on login (feature-flagged)
+
+When a user logs in via SSO with an already-linked account (same upstream
+`sub`) and `tchap.update_sso_email_on_login` is enabled, the link handler
+compares the subject and the email claims of the current upstream session
+with the link row and the emails stored on the linked user. If the email
+changed at the identity provider, the user's stored old emails are deleted and a `ProvisionUserJob` pushes the new email and the display
+name (rendered from the new email via the provider's displayname template)
+to the homeserver. The upstream link and the MXID are left unchanged, so no
+new Matrix identity is created. An email already bound to another account is
+never attached. The registration flow is untouched.
+
+Files:
+- [crates/handlers/src/upstream_oauth2/link.rs](../crates/handlers/src/upstream_oauth2/link.rs) (`sync_upstream_email_and_displayname` helper + call sites in the two link login arms + test)
+- [crates/config/src/sections/tchap.rs](../crates/config/src/sections/tchap.rs) (`update_sso_email_on_login` option)
+- [crates/data-model/src/tchap_config.rs](../crates/data-model/src/tchap_config.rs) (`TchapConfig.update_sso_email_on_login`)
+- [crates/cli/src/commands/server.rs](../crates/cli/src/commands/server.rs) (config mapping, inside `:tchap:` block)
+- [crates/tchap/src/test_utils.rs](../crates/tchap/src/test_utils.rs) (test config)
+- [tchap/conf/config.yaml.j2](../tchap/conf/config.yaml.j2) (`update_sso_email_on_login` deployment flag)
 
 ## Excluded files (Tchap-only, no upstream counterpart)
 
