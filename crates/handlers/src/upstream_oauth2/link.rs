@@ -1652,15 +1652,17 @@ async fn sync_upstream_email_and_displayname(
         .template
         .as_deref()
         .unwrap_or("{{ user.sub }}");
-    if let Ok(Some(subject)) = render_attribute_template(&env, subject_template, &context, false)
-    {
-        if subject != link.subject {
-            tracing::warn!(
-                upstream_oauth_link.id = %link.id,
-                "Upstream subject does not match the link subject, not syncing"
-            );
-            return Ok(());
-        }
+    // fail closed: if the subject cannot be rendered, do not touch the user
+    let Ok(Some(subject)) = render_attribute_template(&env, subject_template, &context, false)
+    else {
+        return Ok(());
+    };
+    if subject != link.subject {
+        tracing::warn!(
+            upstream_oauth_link.id = %link.id,
+            "Upstream subject does not match the link subject, not syncing"
+        );
+        return Ok(());
     }
 
     let email_template = provider
@@ -1670,29 +1672,22 @@ async fn sync_upstream_email_and_displayname(
         .as_deref()
         .unwrap_or(DEFAULT_EMAIL_TEMPLATE);
 
-    let Some(email) = render_attribute_template(
-        &env,
-        email_template,
-        &context,
-        provider.claims_imports.email.is_required(),
-    )?
-    else {
+    // best-effort: a missing/invalid upstream email must not break the login
+    let Ok(Some(email)) = render_attribute_template(&env, email_template, &context, false) else {
         return Ok(());
     };
 
-    match repo.user_email().find_by_email(&email).await? {
-        // already attached to this account: nothing to do
-        Some(existing) if existing.user_id == user.id => return Ok(()),
-        // never attach an email already bound to another account
-        Some(_) => {
+    if let Some(existing) = repo.user_email().find_by_email(&email).await? {
+        // already attached to this account: nothing to do; never attach an
+        // email already bound to another account
+        if existing.user_id != user.id {
             tracing::warn!(
                 user.id = %user.id,
                 upstream_oauth_link.id = %link.id,
                 "Upstream email is already bound to another user, not syncing"
             );
-            return Ok(());
         }
-        None => {}
+        return Ok(());
     }
 
     // the new upstream email becomes the only one: drop the old addresses first
@@ -1704,6 +1699,7 @@ async fn sync_upstream_email_and_displayname(
     }
     repo.user_email().add(rng, clock, user, email).await?;
 
+    // update the user display name 
     let mut job = ProvisionUserJob::new(user);
     if !provider.claims_imports.displayname.ignore() {
         let displayname_template = provider
@@ -3701,6 +3697,7 @@ mod tests {
         };
 
         let id_token_claims = serde_json::json!({
+            "sub": subject,
             "preferred_username": existing_username,
             "email": new_email,
             "email_verified": true,
@@ -3810,7 +3807,13 @@ mod tests {
         assert_eq!(emails, vec![new_email.to_owned()]);
 
         // the old email was removed: it is no longer bound to any account
-        assert!(repo.user_email().find_by_email(old_email).await.unwrap().is_none());
+        assert!(
+            repo.user_email()
+                .find_by_email(old_email)
+                .await
+                .unwrap()
+                .is_none()
+        );
 
         // run the provision job: the homeserver user gets the new display name
         // derived from the new upstream email (MXID unchanged)
