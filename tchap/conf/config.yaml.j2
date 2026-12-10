@@ -418,7 +418,7 @@ tchap:
   tchap_app_link: "https://{{webapp_domain}}"
   allow_account_reactivation: {{mas_allow_account_reactivation}}
   login_button_provider_id: "{{ mas_moncompte_provider_id }}"
-  update_sso_email_on_login: {{ mas_update_sso_email_on_login | default(true) }}
+  update_sso_email_on_login: {{ mas_update_sso_email_on_login }}
 
 {% endif %}
 
