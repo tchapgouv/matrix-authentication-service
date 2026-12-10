@@ -382,6 +382,7 @@ fn tchap_config_from_tchap_app_config(tchap_app_config: &TchapAppConfig) -> Tcha
         tchap_app_link: tchap_app_config.tchap_app_link.clone(),
         allow_account_reactivation: tchap_app_config.allow_account_reactivation,
         login_button_provider_id: tchap_app_config.login_button_provider_id.clone(),
+        update_sso_email_on_login: tchap_app_config.update_sso_email_on_login,
     }
 }
 //:tchap: end

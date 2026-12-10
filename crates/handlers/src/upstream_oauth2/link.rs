@@ -290,6 +290,19 @@ pub(crate) async fn get(
         (Some(session), Some(user_id)) if session.user.id == user_id => {
             // Session already linked, and link matches the currently logged
             // user. Mark the session as consumed and renew the authentication.
+            //:tchap:
+            if tchap_config.update_sso_email_on_login {
+                sync_upstream_email_and_displayname(
+                    &mut rng,
+                    &clock,
+                    &mut repo,
+                    &session.user,
+                    &upstream_session,
+                    &link,
+                )
+                .await?;
+            }
+            //:tchap: end
             let upstream_session = repo
                 .upstream_oauth_session()
                 .consume(&clock, upstream_session, &session)
@@ -419,6 +432,20 @@ pub(crate) async fn get(
                 return Ok((cookie_jar, response));
                 //:tchap:end
             }
+
+            //:tchap:
+            if tchap_config.update_sso_email_on_login {
+                sync_upstream_email_and_displayname(
+                    &mut rng,
+                    &clock,
+                    &mut repo,
+                    &user,
+                    &upstream_session,
+                    &link,
+                )
+                .await?;
+            }
+            //:tchap: end
 
             let session = repo
                 .browser_session()
@@ -1543,18 +1570,11 @@ async fn validate_email_for_server(
     }
 }
 
-/// Extracts an email from an OAuth upstream session
-///
-/// # Returns
-/// - Ok(Some(email)) - Email was successfully extracted
-/// - Ok(None) - No email could be extracted but it wasn't required
-/// - Err(_) - An error occurred during extraction (e.g., template rendering
-///   failed)
-fn extract_email_from_oauth_session(
-    env: &Environment,
+/// Build the minijinja attribute-mapping context from an upstream session
+/// (id_token claims merged with userinfo claims, plus extra callback params).
+fn attribute_mapping_context(
     upstream_session: &UpstreamOAuthAuthorizationSession,
-    provider: &mas_data_model::UpstreamOAuthProvider,
-) -> Result<Option<String>, RouteError> {
+) -> Result<minijinja::Value, RouteError> {
     let id_token = upstream_session.id_token().map(Jwt::try_from).transpose()?;
 
     let mut context = AttributeMappingContext::new();
@@ -1568,7 +1588,22 @@ fn extract_email_from_oauth_session(
     if let Some(userinfo) = upstream_session.userinfo() {
         context = context.with_userinfo_claims(userinfo.clone());
     }
-    let context = context.build();
+    Ok(context.build())
+}
+
+/// Extracts an email from an OAuth upstream session
+///
+/// # Returns
+/// - Ok(Some(email)) - Email was successfully extracted
+/// - Ok(None) - No email could be extracted but it wasn't required
+/// - Err(_) - An error occurred during extraction (e.g., template rendering
+///   failed)
+fn extract_email_from_oauth_session(
+    env: &Environment,
+    upstream_session: &UpstreamOAuthAuthorizationSession,
+    provider: &mas_data_model::UpstreamOAuthProvider,
+) -> Result<Option<String>, RouteError> {
+    let context = attribute_mapping_context(upstream_session)?;
 
     let template = provider
         .claims_imports
@@ -1583,6 +1618,108 @@ fn extract_email_from_oauth_session(
         &context,
         provider.claims_imports.email.is_required(),
     )
+}
+
+/// On SSO login with an already-linked account (same upstream subject), sync
+/// the user's email and display name from the current upstream claims when
+/// the email changed. The link and the MXID are left unchanged.
+async fn sync_upstream_email_and_displayname(
+    rng: &mut BoxRng,
+    clock: &BoxClock,
+    repo: &mut BoxRepository,
+    user: &mas_data_model::User,
+    upstream_session: &UpstreamOAuthAuthorizationSession,
+    link: &mas_data_model::UpstreamOAuthLink,
+) -> Result<(), RouteError> {
+    let provider = repo
+        .upstream_oauth_provider()
+        .lookup(link.provider_id)
+        .await?
+        .ok_or(RouteError::ProviderNotFound(link.provider_id))?;
+
+    let env = environment();
+
+    let context = attribute_mapping_context(upstream_session)?;
+
+    // The link is the anchor: the current upstream subject must still match the
+    // subject stored on the link before we touch the linked user.
+    let subject_template = provider
+        .claims_imports
+        .subject
+        .template
+        .as_deref()
+        .unwrap_or("{{ user.sub }}");
+    // fail closed: if the subject cannot be rendered, do not touch the user
+    let Ok(Some(subject)) = render_attribute_template(&env, subject_template, &context, false)
+    else {
+        return Ok(());
+    };
+    if subject != link.subject {
+        tracing::warn!(
+            upstream_oauth_link.id = %link.id,
+            "Upstream subject does not match the link subject, not syncing"
+        );
+        return Ok(());
+    }
+
+    let email_template = provider
+        .claims_imports
+        .email
+        .template
+        .as_deref()
+        .unwrap_or(DEFAULT_EMAIL_TEMPLATE);
+
+    // best-effort: a missing/invalid upstream email must not break the login
+    let Ok(Some(email)) = render_attribute_template(&env, email_template, &context, false) else {
+        return Ok(());
+    };
+
+    if let Some(existing) = repo.user_email().find_by_email(&email).await? {
+        // already attached to this account: nothing to do; never attach an
+        // email already bound to another account
+        if existing.user_id != user.id {
+            tracing::warn!(
+                user.id = %user.id,
+                upstream_oauth_link.id = %link.id,
+                "Upstream email is already bound to another user, not syncing"
+            );
+        }
+        return Ok(());
+    }
+
+    // the new upstream email becomes the only one: drop the old addresses first
+    let old_emails = repo.user_email().all(user).await?;
+    for old in old_emails {
+        if old.email != email {
+            repo.user_email().remove(old).await?;
+        }
+    }
+    repo.user_email().add(rng, clock, user, email).await?;
+
+    // update the user display name 
+    let mut job = ProvisionUserJob::new(user);
+    if !provider.claims_imports.displayname.ignore() {
+        let displayname_template = provider
+            .claims_imports
+            .displayname
+            .template
+            .as_deref()
+            .unwrap_or(DEFAULT_DISPLAYNAME_TEMPLATE);
+        if let Some(displayname) =
+            render_attribute_template(&env, displayname_template, &context, false)?
+        {
+            job = job.set_display_name(displayname);
+        }
+    }
+    repo.queue_job().schedule_job(rng, clock, job).await?;
+
+    tracing::info!(
+        user.id = %user.id,
+        upstream_oauth_link.id = %link.id,
+        "Upstream email changed for a linked account, synced email and display name"
+    );
+
+    Ok(())
 }
 
 //:tchap: end
@@ -3523,6 +3660,171 @@ mod tests {
         response.assert_header_value(CONTENT_TYPE, "text/html; charset=utf-8");
 
         assert!(response.body().contains("Unexpected error"));
+    }
+
+    #[sqlx::test(migrator = "mas_storage_pg::MIGRATOR")]
+    async fn test_login_syncs_email_when_upstream_email_changed(pool: PgPool) {
+        use mas_matrix::HomeserverConnection as _;
+
+        let existing_username = "john";
+        let subject = "subject";
+        let old_email = "john@beta.gouv.fr";
+        let new_email = "john.dupont@beta.gouv.fr";
+
+        setup();
+        let state = TestState::from_pool(pool).await.unwrap();
+        let mut rng = state.rng();
+        let cookies = CookieHelper::new();
+
+        let claims_imports = UpstreamOAuthProviderClaimsImports {
+            localpart: UpstreamOAuthProviderLocalpartPreference {
+                action: mas_data_model::UpstreamOAuthProviderImportAction::Require,
+                template: None,
+                on_conflict: mas_data_model::UpstreamOAuthProviderOnConflict::Add,
+            },
+            email: UpstreamOAuthProviderImportPreference {
+                action: mas_data_model::UpstreamOAuthProviderImportAction::Require,
+                template: None,
+            },
+            displayname: UpstreamOAuthProviderImportPreference {
+                action: mas_data_model::UpstreamOAuthProviderImportAction::Require,
+                template: Some("{{ user.email | email_to_display_name }}".to_owned()),
+            },
+            ..UpstreamOAuthProviderClaimsImports::default()
+        };
+
+        let id_token_claims = serde_json::json!({
+            "sub": subject,
+            "preferred_username": existing_username,
+            "email": new_email,
+            "email_verified": true,
+        });
+
+        let id_token = sign_token(&mut rng, &state.key_store, id_token_claims.clone()).unwrap();
+
+        let mut repo = state.repository().await.unwrap();
+        let provider = repo
+            .upstream_oauth_provider()
+            .add(
+                &mut rng,
+                &state.clock,
+                UpstreamOAuthProviderParams {
+                    issuer: Some("https://example.com/".to_owned()),
+                    human_name: Some("Example Ltd.".to_owned()),
+                    brand_name: None,
+                    scope: Scope::from_iter([OPENID]),
+                    token_endpoint_auth_method: UpstreamOAuthProviderTokenAuthMethod::None,
+                    token_endpoint_signing_alg: None,
+                    id_token_signed_response_alg: JsonWebSignatureAlg::Rs256,
+                    client_id: "client".to_owned(),
+                    encrypted_client_secret: None,
+                    claims_imports,
+                    authorization_endpoint_override: None,
+                    token_endpoint_override: None,
+                    userinfo_endpoint_override: None,
+                    fetch_userinfo: false,
+                    userinfo_signed_response_alg: None,
+                    jwks_uri_override: None,
+                    discovery_mode: mas_data_model::UpstreamOAuthProviderDiscoveryMode::Oidc,
+                    pkce_mode: mas_data_model::UpstreamOAuthProviderPkceMode::Auto,
+                    response_mode: None,
+                    additional_authorization_parameters: Vec::new(),
+                    forward_login_hint: false,
+                    ui_order: 0,
+                    on_backchannel_logout:
+                        mas_data_model::UpstreamOAuthProviderOnBackchannelLogout::DoNothing,
+                    registration_token_required: false,
+                },
+            )
+            .await
+            .unwrap();
+
+        let user = repo
+            .user()
+            .add(&mut rng, &state.clock, existing_username.to_owned())
+            .await
+            .unwrap();
+        repo.user_email()
+            .add(&mut rng, &state.clock, &user, old_email.to_owned())
+            .await
+            .unwrap();
+
+        let (link, session) = add_linked_upstream_session(
+            &mut rng,
+            &state.clock,
+            &mut repo,
+            &provider,
+            subject,
+            &id_token.into_string(),
+            id_token_claims,
+        )
+        .await
+        .unwrap();
+        repo.upstream_oauth_link()
+            .associate_to_user(&link, &user)
+            .await
+            .unwrap();
+
+        repo.save().await.unwrap();
+
+        let cookie_jar = state.cookie_jar();
+        let upstream_sessions = UpstreamSessionsCookie::default()
+            .add(session.id, provider.id, "state".to_owned(), None, None)
+            .add_link_to_session(session.id, link.id)
+            .unwrap();
+        let cookie_jar = upstream_sessions.save(cookie_jar, &state.clock);
+        cookies.import(cookie_jar);
+
+        let request = Request::get(&*mas_router::UpstreamOAuth2Link::new(link.id).path()).empty();
+        let request = cookies.with_cookies(request);
+        let response = state.request(request).await;
+        cookies.save_cookies(&response);
+        response.assert_status(StatusCode::SEE_OTHER);
+
+        let mut repo = state.repository().await.unwrap();
+
+        // the link still points to the same user: no new identity was created
+        let link = repo
+            .upstream_oauth_link()
+            .find_by_subject(&provider, subject)
+            .await
+            .unwrap()
+            .expect("link exists");
+        assert_eq!(link.user_id, Some(user.id));
+
+        // the new upstream email replaced the old one on the existing account
+        let emails: Vec<String> = repo
+            .user_email()
+            .all(&user)
+            .await
+            .unwrap()
+            .into_iter()
+            .map(|user_email| user_email.email)
+            .collect();
+        assert_eq!(emails, vec![new_email.to_owned()]);
+
+        // the old email was removed: it is no longer bound to any account
+        assert!(
+            repo.user_email()
+                .find_by_email(old_email)
+                .await
+                .unwrap()
+                .is_none()
+        );
+
+        // run the provision job: the homeserver user gets the new display name
+        // derived from the new upstream email (MXID unchanged)
+        state.run_jobs_in_queue().await;
+        let hs_user = state
+            .homeserver_connection
+            .query_user(existing_username)
+            .await
+            .unwrap();
+        let expected_displayname = tchap::email_to_display_name(new_email);
+        assert_eq!(
+            hs_user.displayname.as_deref(),
+            Some(expected_displayname.as_str())
+        );
     }
     //:tchap: end
 
