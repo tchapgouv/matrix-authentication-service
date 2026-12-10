@@ -291,16 +291,17 @@ pub(crate) async fn get(
             // Session already linked, and link matches the currently logged
             // user. Mark the session as consumed and renew the authentication.
             //:tchap:
-            sync_upstream_email_and_displayname(
-                &mut rng,
-                &clock,
-                &mut repo,
-                &session.user,
-                &upstream_session,
-                &link,
-                &tchap_config,
-            )
-            .await?;
+            if tchap_config.update_sso_email_on_login {
+                sync_upstream_email_and_displayname(
+                    &mut rng,
+                    &clock,
+                    &mut repo,
+                    &session.user,
+                    &upstream_session,
+                    &link,
+                )
+                .await?;
+            }
             //:tchap: end
             let upstream_session = repo
                 .upstream_oauth_session()
@@ -433,16 +434,17 @@ pub(crate) async fn get(
             }
 
             //:tchap:
-            sync_upstream_email_and_displayname(
-                &mut rng,
-                &clock,
-                &mut repo,
-                &user,
-                &upstream_session,
-                &link,
-                &tchap_config,
-            )
-            .await?;
+            if tchap_config.update_sso_email_on_login {
+                sync_upstream_email_and_displayname(
+                    &mut rng,
+                    &clock,
+                    &mut repo,
+                    &user,
+                    &upstream_session,
+                    &link,
+                )
+                .await?;
+            }
             //:tchap: end
 
             let session = repo
@@ -1628,12 +1630,7 @@ async fn sync_upstream_email_and_displayname(
     user: &mas_data_model::User,
     upstream_session: &UpstreamOAuthAuthorizationSession,
     link: &mas_data_model::UpstreamOAuthLink,
-    tchap_config: &TchapConfig,
 ) -> Result<(), RouteError> {
-    if !tchap_config.update_sso_email_on_login {
-        return Ok(());
-    }
-
     let provider = repo
         .upstream_oauth_provider()
         .lookup(link.provider_id)
@@ -1716,7 +1713,7 @@ async fn sync_upstream_email_and_displayname(
     }
     repo.queue_job().schedule_job(rng, clock, job).await?;
 
-    tracing::warn!(
+    tracing::info!(
         user.id = %user.id,
         upstream_oauth_link.id = %link.id,
         "Upstream email changed for a linked account, synced email and display name"
