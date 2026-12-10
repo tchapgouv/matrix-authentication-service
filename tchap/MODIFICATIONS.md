@@ -38,7 +38,8 @@ do not need tags.
 | 16 | Deactivated account recovery email | `crates/tasks/src/recovery.rs`, `crates/tchap/src/recovery_email.rs`, `crates/templates/src/lib.rs`, `crates/templates/src/context.rs`, `crates/email/src/mailer.rs`, `templates/emails/recovery_deactivated.*`, `tchap/resources/templates/emails/recovery_deactivated.*` |
 | 17 | ProConnect-only registration | `policies/register/register_proconnect.rego`, `crates/policy/src/lib.rs`, `crates/handlers/src/views/register/mod.rs`, `crates/templates/src/context.rs`, `tchap/resources/templates/pages/register/index.html`, `tchap/resources/translations/{fr,en}.json` |
 | 18 | Optional policy data reload kill switch | `crates/cli/src/util.rs` |
-| 19 | SSO email/displayname sync on login (feature-flagged) | `crates/handlers/src/upstream_oauth2/link.rs`, `crates/config/src/sections/tchap.rs`, `crates/data-model/src/tchap_config.rs`, `crates/cli/src/commands/server.rs`, `crates/tchap/src/test_utils.rs`, `tchap/conf/config.yaml.j2` |
+| 19 | ProConnect-only login (password gating by email domain) | `policies/login/login_proconnect.rego`, `crates/policy/src/lib.rs`, `crates/handlers/src/views/login.rs`, `crates/tchap/src/lib.rs`, `crates/templates/src/context.rs`, `tchap/resources/templates/pages/login.html`, `tchap/resources/translations/{fr,en}.json` |
+| 20 | SSO email/displayname sync on login (feature-flagged) | `crates/handlers/src/upstream_oauth2/link.rs`, `crates/config/src/sections/tchap.rs`, `crates/data-model/src/tchap_config.rs`, `crates/cli/src/commands/server.rs`, `crates/tchap/src/test_utils.rs`, `tchap/conf/config.yaml.j2` |
 
 ## Detail sections
 
@@ -324,7 +325,7 @@ never update dynamic policy data at runtime.
 Files:
 - [crates/cli/src/util.rs](../crates/cli/src/util.rs) (env-var gate in `load_policy_factory_dynamic_data_continuously`)
 
-### 19. SSO email/displayname sync on login (feature-flagged)
+### 20. SSO email/displayname sync on login (feature-flagged)
 
 When a user logs in via SSO with an already-linked account (same upstream
 `sub`) and `tchap.update_sso_email_on_login` is enabled, the link handler
@@ -343,6 +344,44 @@ Files:
 - [crates/cli/src/commands/server.rs](../crates/cli/src/commands/server.rs) (config mapping, inside `:tchap:` block)
 - [crates/tchap/src/test_utils.rs](../crates/tchap/src/test_utils.rs) (test config)
 - [tchap/conf/config.yaml.j2](../tchap/conf/config.yaml.j2) (`update_sso_email_on_login` deployment flag)
+### 19. ProConnect-only login (password gating by email domain)
+
+Mirrors feature #17 for the login flow: when the email domain of the
+`login_hint` (login page) or of the submitted email (password recovery) matches
+a regexp listed in the `login_proconnect_only_domains` policy data, the
+`login/proconnect_only` policy entrypoint forces ProConnect and password-based
+authentication is refused:
+
+- `GET /login`: the username/password fields, the submit button, the "forgot
+  password" link and the form separator are hidden, and an explanatory notice
+  is shown above the ProConnect button (email address + matched domain in a
+  centered box).
+
+The data lives in a **separate key** from the registration one
+(`login_proconnect_only_domains` vs `register_proconnect_only_domains`) so both
+gates can be rolled out domain by domain, independently. Regexes are matched
+**unanchored** by OPA's `regex.match` against the lowercased email domain.
+
+Data is managed via the admin API (`POST /api/admin/v1/policy-data`, hot
+reloaded through the `ArcSwap` + 1-minute DB poll) or as a startup default in
+the YAML `policy.data` section; absence of the key defaults to no gating.
+
+Files:
+- [policies/login/login_proconnect.rego](../policies/login/login_proconnect.rego) (`login/proconnect_only` policy entrypoint)
+- [policies/login/login_proconnect_test.rego](../policies/login/login_proconnect_test.rego) (OPA tests)
+- [policies/Makefile](../policies/Makefile) (Tchap inputs + entrypoints)
+- [crates/policy/src/lib.rs](../crates/policy/src/lib.rs) (`evaluate_login_proconnect_only`)
+- [crates/cli/src/util.rs](../crates/cli/src/util.rs) / [crates/handlers/src/test_utils.rs](../crates/handlers/src/test_utils.rs) (entrypoint wiring)
+- [crates/handlers/src/views/login.rs](../crates/handlers/src/views/login.rs) (GET evaluation)
+- [crates/tchap/src/lib.rs](../crates/tchap/src/lib.rs) (`proconnect_only_login_message`, `proconnect_only_recovery_message`)
+- [crates/templates/src/context.rs](../crates/templates/src/context.rs) (`LoginContext.proconnect_only`, `LoginContext.proconnect_login_hint`)
+- [tchap/resources/templates/pages/login.html](../tchap/resources/templates/pages/login.html) (hidden password form + notice)
+- [tchap/resources/translations/{fr,en}.json](../tchap/resources/translations/fr.json) (`mas.login.proconnect_only.description`)
+
+Note: `tchap/pre-commit-check.sh` does **not** rebuild the OPA WASM bundle;
+run `make -C policies DOCKER=1 policy.wasm test lint` after any `.rego` change
+before running `cargo test` (the WASM is gitignored, and
+`PolicyFactory::load` fails with `MissingEntrypoint` if the bundle is stale).
 
 ## Excluded files (Tchap-only, no upstream counterpart)
 

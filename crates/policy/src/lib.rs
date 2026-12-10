@@ -91,12 +91,13 @@ pub struct Entrypoints {
     pub email: String,
     //:tchap:
     pub register_proconnect_only: String,
+    pub login_proconnect_only: String,
     //:tchap:end
 }
 
 impl Entrypoints {
-    //:tchap: 6 entrypoints with the Tchap one
-    fn all(&self) -> [&str; 6] {
+    //:tchap: 7 entrypoints with the Tchap ones
+    fn all(&self) -> [&str; 7] {
         [
             self.register.as_str(),
             self.client_registration.as_str(),
@@ -105,6 +106,7 @@ impl Entrypoints {
             self.email.as_str(),
             //:tchap:
             self.register_proconnect_only.as_str(),
+            self.login_proconnect_only.as_str(),
             //:tchap:end
         ]
     }
@@ -466,6 +468,36 @@ impl Policy {
     }
     //:tchap:end
 
+    /// Evaluate the `login/proconnect_only` entrypoint.
+    ///
+    /// Returns `true` when the email domain matches one of the regexes in the
+    /// dynamic `login_proconnect_only_domains` policy data.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the policy engine fails to evaluate the entrypoint.
+    #[tracing::instrument(
+        name = "policy.evaluate.login_proconnect_only",
+        skip_all,
+        fields(%input.email),
+    )]
+    pub async fn evaluate_login_proconnect_only(
+        &mut self,
+        input: RegisterProconnectOnlyInput<'_>,
+    ) -> Result<bool, EvaluationError> {
+        let [res]: [BooleanEvaluationResult; 1] = self
+            .instance
+            .evaluate(
+                &mut self.store,
+                &self.entrypoints.login_proconnect_only,
+                &input,
+            )
+            .await?;
+
+        Ok(res.value)
+    }
+    //:tchap:end
+
     /// Evaluate the `client_registration` entrypoint.
     ///
     /// # Errors
@@ -558,6 +590,7 @@ mod tests {
             email: "email/violation".to_owned(),
             //:tchap:
             register_proconnect_only: "register/proconnect_only".to_owned(),
+            login_proconnect_only: "login/proconnect_only".to_owned(),
             //:tchap:end
         }
     }
@@ -706,6 +739,89 @@ mod tests {
         // Invalid email (no @): defaults to false
         let res = policy
             .evaluate_register_proconnect_only(RegisterProconnectOnlyInput {
+                email: "not-an-email",
+            })
+            .await
+            .unwrap();
+        assert!(!res);
+    }
+    //:tchap:end
+
+    //:tchap:
+    #[tokio::test]
+    async fn test_login_proconnect_only() {
+        let data = Data::new(BaseData {
+            server_name: "example.com".to_owned(),
+            session_limit: None,
+        });
+
+        #[expect(clippy::disallowed_types)]
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
+            .join("..")
+            .join("policies")
+            .join("policy.wasm");
+
+        let file = tokio::fs::File::open(path).await.unwrap();
+
+        let factory = PolicyFactory::load(file, data, make_entrypoints())
+            .await
+            .unwrap();
+
+        // No dynamic data: the rule defaults to false
+        let mut policy = factory.instantiate().await.unwrap();
+        let res = policy
+            .evaluate_login_proconnect_only(RegisterProconnectOnlyInput {
+                email: "user@ac-versailles.fr",
+            })
+            .await
+            .unwrap();
+        assert!(!res);
+
+        // Set the dynamic data with the proconnect-only domain list
+        factory
+            .set_dynamic_data(mas_data_model::PolicyData {
+                id: Ulid::nil(),
+                created_at: SystemTime::now().into(),
+                data: serde_json::json!({
+                    "login_proconnect_only_domains": ["ac-versailles\\.fr"]
+                }),
+            })
+            .await
+            .unwrap();
+
+        let mut policy = factory.instantiate().await.unwrap();
+
+        // Matching domain
+        let res = policy
+            .evaluate_login_proconnect_only(RegisterProconnectOnlyInput {
+                email: "user@ac-versailles.fr",
+            })
+            .await
+            .unwrap();
+        assert!(res);
+
+        // Non-matching domain
+        let res = policy
+            .evaluate_login_proconnect_only(RegisterProconnectOnlyInput {
+                email: "user@example.com",
+            })
+            .await
+            .unwrap();
+        assert!(!res);
+
+        // Matching is case-insensitive on the domain
+        let res = policy
+            .evaluate_login_proconnect_only(RegisterProconnectOnlyInput {
+                email: "user@AC-VERSAILLES.FR",
+            })
+            .await
+            .unwrap();
+        assert!(res);
+
+        // Invalid email (no @): defaults to false
+        let res = policy
+            .evaluate_login_proconnect_only(RegisterProconnectOnlyInput {
                 email: "not-an-email",
             })
             .await

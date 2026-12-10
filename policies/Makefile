@@ -12,8 +12,8 @@ OPA_DOCKER_IMAGE := docker.io/openpolicyagent/opa:1.13.1
 REGAL_DOCKER_IMAGE := ghcr.io/open-policy-agent/regal:0.38.1
 
 # :tchap:
-TCHAP_INPUTS := register/register_proconnect.rego
-TCHAP_ENTRYPOINT := -e "register/proconnect_only"
+TCHAP_INPUTS := register/register_proconnect.rego login/login_proconnect.rego
+TCHAP_ENTRYPOINT := -e "register/proconnect_only" -e "login/proconnect_only"
 # :tchap:end
 
 INPUTS := \

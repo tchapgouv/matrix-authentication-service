@@ -181,7 +181,10 @@
       },
       "no_login_methods": "Aucune méthode de connexion n'est disponible.",
       "separator": "Ou",
-      "username_or_email": "Adresse mail professionnelle"
+      "username_or_email": "Adresse mail professionnelle",
+      "proconnect_only": {
+        "description": "L'adresse <strong>%(email)s</strong> est associée à un domaine compatible ProConnect"
+      }
     },
     "navbar": {
       "my_account": "Mon compte",

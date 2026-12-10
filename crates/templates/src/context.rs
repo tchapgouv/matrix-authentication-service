@@ -561,6 +561,10 @@ pub struct LoginContext {
     form: FormState<LoginFormField>,
     next: Option<PostAuthContext>,
     providers: Vec<UpstreamOAuthProvider>,
+    //:tchap:
+    proconnect_only: bool,
+    proconnect_login_hint: Option<String>,
+    //:tchap: end
 }
 
 impl TemplateContext for LoginContext {
@@ -578,11 +582,19 @@ impl TemplateContext for LoginContext {
                 form: FormState::default(),
                 next: None,
                 providers: Vec::new(),
+                //:tchap:
+                proconnect_only: false,
+                proconnect_login_hint: None,
+                //:tchap: end
             },
             LoginContext {
                 form: FormState::default(),
                 next: None,
                 providers: Vec::new(),
+                //:tchap:
+                proconnect_only: false,
+                proconnect_login_hint: None,
+                //:tchap: end
             },
             LoginContext {
                 form: FormState::default()
@@ -596,18 +608,46 @@ impl TemplateContext for LoginContext {
                     ),
                 next: None,
                 providers: Vec::new(),
+                //:tchap:
+                proconnect_only: false,
+                proconnect_login_hint: None,
+                //:tchap: end
             },
             LoginContext {
                 form: FormState::default()
                     .with_error_on_field(LoginFormField::Username, FieldError::Exists),
                 next: None,
                 providers: Vec::new(),
+                //:tchap:
+                proconnect_only: false,
+                proconnect_login_hint: None,
+                //:tchap: end
             },
         ])
     }
 }
 
 impl LoginContext {
+    //:tchap:
+    /// Set whether password login is disabled for this request
+    #[must_use]
+    pub fn with_proconnect_only(self, proconnect_only: bool) -> Self {
+        Self {
+            proconnect_only,
+            ..self
+        }
+    }
+
+    /// Set the login hint email shown in the ProConnect-only notice
+    #[must_use]
+    pub fn with_proconnect_login_hint(self, proconnect_login_hint: Option<String>) -> Self {
+        Self {
+            proconnect_login_hint,
+            ..self
+        }
+    }
+    //:tchap: end
+
     /// Set the form state
     #[must_use]
     pub fn with_form_state(self, form: FormState<LoginFormField>) -> Self {
