@@ -6,7 +6,7 @@ This file documents all Tchap-specific modifications to the upstream
 - **Upstream**: https://github.com/element-hq/matrix-authentication-service
 - **Fork**: https://github.com/tchapgouv/matrix-authentication-service
 - **Branch**: `main_tchap`
-- **tag**: v1.28.0-1.22.0
+- **tag**: v1.31.0-1.22.0
 
 ## How Tchap modifications are tagged
 
