@@ -7,27 +7,28 @@ Please see LICENSE in the repository root for full details.
 -#}
 
 {% extends "base.html" %}
-
+{% block title -%}
+  {{ _("app.page_title", page=_("mas.login.headline"), service=branding.service_name) }}
+{%- endblock title %}
 {% from "components/idp_brand.html" import logo %}
 {% from "components/password_field.html" import password_field %}
 
 {% block content %}
-
-
-  <header class="page-heading">
-    {% if next and next.kind == "link_upstream" %}
-      <div class="header">
-        <h1 class="title">{{ _("mas.login.link.headline") }}</h1>
-        {% set name = provider.human_name or (provider.issuer | simplify_url(keep_path=True)) or provider.id %}
-        <p class="text">{{ _("mas.login.link.description", provider=name) }}</p>
-      </div>
-    {% else %}
-      <div class="header">
-        <h1 class="title">{{ _("mas.login.headline") }}</h1>
-        <!-- <p class="text">{{ _("mas.login.description") }}</p> -->
-      </div>
-    {% endif %}
-  </header>
+  <form method="POST" class="flex flex-col gap-10">
+    <header class="page-heading">
+      {% if next and next.kind == "link_upstream" %}
+        <div class="header">
+          <h1 class="title">{{ _("mas.login.link.headline") }}</h1>
+          {% set name = provider.human_name or (provider.issuer | simplify_url(keep_path=True)) or provider.id %}
+          <p class="text">{{ _("mas.login.link.description", provider=name) }}</p>
+        </div>
+      {% else %}
+        <div class="header">
+          <h1 class="title">{{ _("mas.login.headline") }}</h1>
+          <!-- <p class="text">{{ _("mas.login.description") }}</p> -->
+        </div>
+      {% endif %}
+    </header>
 
   <!-- #tchap# ProConnect-only notice: the password form is hidden, explain why -->
   {% if proconnect_login_hint %}
@@ -70,7 +71,6 @@ Please see LICENSE in the repository root for full details.
   {% if not proconnect_only %}
   <!-- #tchap# end -->
   {{ field.separator() }}
-  <form method="POST" class="flex flex-col gap-10">
     <div class="cpd-form-root">
       {% if form.errors is not empty %}
         {% for error in form.errors %}
