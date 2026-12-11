@@ -28,10 +28,13 @@ Please see LICENSE files in the repository root for full details.
 
   <!-- :tchap: add data-proconnect-only attribute; the explanatory block
        (description + email domain box) is rendered by the register island from
-       the email form field, prefilled server-side with the login hint -->
+       the email form field, prefilled server-side with the login hint.
+       NB: rendered through `| tojson` because minijinja >= 2.24 renders a bare
+       boolean as "True" (Python-style), which the frontend's `=== "true"`
+       check would miss -->
   <div id="register-form"
        data-csrf-token="{{ csrf_token }}"
-       data-proconnect-only="{{ proconnect_only }}"
+       data-proconnect-only="{{ proconnect_only | tojson }}"
        {%- if captcha_config %} data-captcha-config='{{ captcha_config | tojson }}'{% endif %}
        data-branding='{{ branding | tojson }}'
        data-features='{{ features | tojson }}'

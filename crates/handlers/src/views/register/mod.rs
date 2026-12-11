@@ -121,6 +121,7 @@ pub(crate) async fn get(
         }
         None => false,
     };
+    tracing::debug!(":tchap: register: proconnect_only:{} for login_hint:{:?} from post-auth action", proconnect_only, login_hint);
     //:tchap: end
 
     let mut ctx = RegisterContext::new(&url_builder, providers, query.post_auth_action.as_ref());

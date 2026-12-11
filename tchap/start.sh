@@ -10,7 +10,7 @@ echo "Starting MAS initialization process..."
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export MAS_HOME="$(dirname "$SCRIPT_DIR")"
 export MAS_TCHAP_HOME=$SCRIPT_DIR
-export RUST_LOG=info
+export RUST_LOG=info,mas_handlers=debug
 echo "MAS_TCHAP_HOME " $MAS_TCHAP_HOME
 
 export ADMIN_USERNAME="admin238987"

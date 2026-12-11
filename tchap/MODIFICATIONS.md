@@ -307,7 +307,7 @@ Files:
 - [frontend/src/entrypoints/register.tsx](../frontend/src/entrypoints/register.tsx) (reads the ProConnect-only mount flag, switches to the providers-only form; the ProConnect-only notice reads the login hint from the prefilled email form field)
 - [frontend/src/components/RegisterForm/RegisterForm.tsx](../frontend/src/components/RegisterForm/RegisterForm.tsx) (`ProconnectButton`, and `ProconnectOnlyNotice` — the explanatory block — rendered from the prefilled `email` form field)
 - [frontend/locales/fr.json](../frontend/locales/fr.json) / [en.json](../frontend/locales/en.json) (`frontend.register.proconnect_only_description`)
-- [tchap/resources/templates/pages/register/index.html](../tchap/resources/templates/pages/register/index.html) (mounts the register island with `data-proconnect-only`; the explanatory block itself is rendered by the island)
+- [tchap/resources/templates/pages/register/index.html](../tchap/resources/templates/pages/register/index.html) (mounts the register island with `data-proconnect-only`; the explanatory block itself is rendered by the island). **Gotcha (v1.31.0, minijinja 2.24)**: a bare `{{ proconnect_only }}` renders as `"True"` (Python-style bool), which the frontend's `=== "true"` check misses — the attribute must be rendered through `| tojson` to produce `"true"`.
 - [tchap/resources/translations/fr.json](../tchap/resources/translations/fr.json) / [en.json](../tchap/resources/translations/en.json) (`mas.register.proconnect_only.*`, kept for the server-rendered pages)
 
 ### 18. Optional policy data reload kill switch
