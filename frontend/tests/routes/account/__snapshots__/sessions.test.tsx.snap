@@ -72,8 +72,41 @@ exports[`Account sessions page > renders the page 1`] = `
     <footer
       class="lasuite fr-footer"
     >
+<<<<<<< HEAD
       <div
         class="fr-container lasuite-container"
+=======
+      <nav>
+        <a
+          class="_link_13esb_8"
+          data-kind="primary"
+          data-size="md"
+          href="https://matrix.org/policy"
+          rel="noreferrer noopener"
+          title="Link to the service privacy policy"
+        >
+          Privacy Policy
+        </a>
+        <div
+          aria-hidden="true"
+          class="_separator_acfd2c"
+        >
+          •
+        </div>
+        <a
+          class="_link_13esb_8"
+          data-kind="primary"
+          data-size="md"
+          href="https://matrix.org/tos"
+          rel="noreferrer noopener"
+          title="Link to the service terms and conditions"
+        >
+          Terms & Conditions
+        </a>
+      </nav>
+      <p
+        class="_imprint_acfd2c"
+>>>>>>> v1.31.0
       >
         <div
           class="fr-footer__body"
@@ -170,7 +203,7 @@ exports[`Account sessions page > session limit > displays an error if they've hi
             type="button"
           >
             <div
-              class="_indicator-icon_147l5_17"
+              class="_indicator-icon_j097f_17"
               style="--cpd-icon-button-size: 100%;"
             >
               <svg
@@ -1104,8 +1137,41 @@ exports[`Account sessions page > session limit > displays an error if they've hi
     <footer
       class="lasuite fr-footer"
     >
+<<<<<<< HEAD
       <div
         class="fr-container lasuite-container"
+=======
+      <nav>
+        <a
+          class="_link_13esb_8"
+          data-kind="primary"
+          data-size="md"
+          href="https://matrix.org/policy"
+          rel="noreferrer noopener"
+          title="Link to the service privacy policy"
+        >
+          Privacy Policy
+        </a>
+        <div
+          aria-hidden="true"
+          class="_separator_acfd2c"
+        >
+          •
+        </div>
+        <a
+          class="_link_13esb_8"
+          data-kind="primary"
+          data-size="md"
+          href="https://matrix.org/tos"
+          rel="noreferrer noopener"
+          title="Link to the service terms and conditions"
+        >
+          Terms & Conditions
+        </a>
+      </nav>
+      <p
+        class="_imprint_acfd2c"
+>>>>>>> v1.31.0
       >
         <div
           class="fr-footer__body"
