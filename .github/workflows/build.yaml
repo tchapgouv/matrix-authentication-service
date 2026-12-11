@@ -693,14 +693,10 @@ jobs:
 
     steps:
       - name: Download the artifacts from the previous job
-<<<<<<< HEAD
         #:tchap: no artifacts to download — archives are not built
         if: false
         #:tchap:
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
-=======
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
->>>>>>> v1.31.0
         with:
           pattern: mas-cli-*
           path: artifacts
@@ -767,22 +763,13 @@ jobs:
             .github/scripts
           persist-credentials: false
 
-<<<<<<< HEAD
       #:tchap: no artifacts to download — archives are not built
       #- name: Download the artifacts from the previous job
-      #  uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+      #  uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
       #  with:
       #    pattern: mas-cli-*
       #    path: artifacts
       #    merge-multiple: true
-=======
-      - name: Download the artifacts from the previous job
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: mas-cli-*
-          path: artifacts
-          merge-multiple: true
->>>>>>> v1.31.0
 
       - name: Update unstable git tag
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0

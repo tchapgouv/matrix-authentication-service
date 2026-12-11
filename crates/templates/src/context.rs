@@ -561,18 +561,15 @@ pub struct LoginContext {
     form: FormState<LoginFormField>,
     next: Option<PostAuthContext>,
     providers: Vec<UpstreamOAuthProvider>,
-<<<<<<< HEAD
-    //:tchap:
-    proconnect_only: bool,
-    proconnect_login_hint: Option<String>,
-    //:tchap: end
-=======
 
     /// The client asked for the password method: the upstream providers and
     /// the link to create an account are hidden, since the request is to log
     /// in with a password and nothing else.
     password_only: bool,
->>>>>>> v1.31.0
+    //:tchap:
+    proconnect_only: bool,
+    proconnect_login_hint: Option<String>,
+    //:tchap: end
 }
 
 impl TemplateContext for LoginContext {
@@ -590,27 +587,21 @@ impl TemplateContext for LoginContext {
                 form: FormState::default(),
                 next: None,
                 providers: Vec::new(),
-<<<<<<< HEAD
+                password_only: false,
                 //:tchap:
                 proconnect_only: false,
                 proconnect_login_hint: None,
                 //:tchap: end
-=======
-                password_only: false,
->>>>>>> v1.31.0
             },
             LoginContext {
                 form: FormState::default(),
                 next: None,
                 providers: Vec::new(),
-<<<<<<< HEAD
+                password_only: true,
                 //:tchap:
                 proconnect_only: false,
                 proconnect_login_hint: None,
                 //:tchap: end
-=======
-                password_only: true,
->>>>>>> v1.31.0
             },
             LoginContext {
                 form: FormState::default()
@@ -624,28 +615,22 @@ impl TemplateContext for LoginContext {
                     ),
                 next: None,
                 providers: Vec::new(),
-<<<<<<< HEAD
+                password_only: false,
                 //:tchap:
                 proconnect_only: false,
                 proconnect_login_hint: None,
                 //:tchap: end
-=======
-                password_only: false,
->>>>>>> v1.31.0
             },
             LoginContext {
                 form: FormState::default()
                     .with_error_on_field(LoginFormField::Username, FieldError::Exists),
                 next: None,
                 providers: Vec::new(),
-<<<<<<< HEAD
+                password_only: false,
                 //:tchap:
                 proconnect_only: false,
                 proconnect_login_hint: None,
                 //:tchap: end
-=======
-                password_only: false,
->>>>>>> v1.31.0
             },
         ])
     }

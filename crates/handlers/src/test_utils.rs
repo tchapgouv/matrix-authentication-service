@@ -32,16 +32,22 @@ use mas_axum_utils::{
 };
 use mas_config::RateLimitingConfig;
 use mas_context::LogContext;
-<<<<<<< HEAD
-use mas_data_model::{AppVersion, BoxClock, BoxRng, SiteConfig, TchapConfig, clock::MockClock}; /* :tchap: */
-=======
 use mas_data_model::{
-    AppVersion, BoxClock, BoxRng, SiteConfig, UpstreamOAuthProvider,
-    UpstreamOAuthProviderClaimsImports, UpstreamOAuthProviderDiscoveryMode,
-    UpstreamOAuthProviderOnBackchannelLogout, UpstreamOAuthProviderPkceMode,
-    UpstreamOAuthProviderTokenAuthMethod, clock::MockClock,
+    AppVersion,
+    BoxClock,
+    BoxRng,
+    SiteConfig,
+    UpstreamOAuthProvider,
+    UpstreamOAuthProviderClaimsImports,
+    UpstreamOAuthProviderDiscoveryMode,
+    UpstreamOAuthProviderOnBackchannelLogout,
+    UpstreamOAuthProviderPkceMode,
+    UpstreamOAuthProviderTokenAuthMethod,
+    //:tchap:
+    TchapConfig,
+    //:tchap: end
+    clock::MockClock,
 };
->>>>>>> v1.31.0
 use mas_email::{MailTransport, Mailer};
 use mas_i18n::Translator;
 use mas_iana::jose::JsonWebSignatureAlg;

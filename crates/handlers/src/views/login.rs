@@ -18,11 +18,7 @@ use mas_axum_utils::{
     cookies::CookieJar,
     csrf::{CsrfExt, ProtectedForm},
 };
-<<<<<<< HEAD
-use mas_data_model::{BoxClock, BoxRng, Clock, TchapConfig};
-=======
-use mas_data_model::{BoxClock, BoxRng, Clock, UpstreamOAuthProvider};
->>>>>>> v1.31.0
+use mas_data_model::{BoxClock, BoxRng, Clock, TchapConfig, UpstreamOAuthProvider};
 use mas_i18n::DataLocale;
 use mas_matrix::HomeserverConnection;
 use mas_router::{LoginMethodHint, PostAuthAction, UpstreamOAuth2Authorize, UrlBuilder};
@@ -145,7 +141,7 @@ pub(crate) async fn get(
 
     //:tchap: evaluate the ProConnect-only policy on the login_hint email domain
     let (proconnect_only, proconnect_login_hint) = if site_config.login_with_email_allowed {
-        match query_login_hint.parse_login_hint(homeserver.homeserver()) {
+        match hints.login_hint.parse_login_hint(homeserver.homeserver()) {
             LoginHint::Email(email) => {
                 let email = email.to_string();
                 (
@@ -199,17 +195,13 @@ pub(crate) async fn get(
         &templates,
         &homeserver,
         &site_config,
-<<<<<<< HEAD
-        query_login_hint,
+        &hints,
         //:tchap: pass the Tchap config to filter the provider buttons
         &tchap_config,
         //:tchap: ProConnect-only verdict and login hint email for the notice
         proconnect_only,
         proconnect_login_hint.as_deref(),
         //:tchap:end
-=======
-        &hints,
->>>>>>> v1.31.0
     )
     .await
 }
@@ -293,17 +285,13 @@ pub(crate) async fn post(
             &templates,
             &homeserver,
             &site_config,
-<<<<<<< HEAD
-            query_login_hint,
+            &hints,
             //:tchap: pass the Tchap config to filter the provider buttons
             &tchap_config,
             //:tchap: ProConnect-only verdict and login hint email for the notice
             proconnect_only,
             proconnect_login_hint,
             //:tchap:end
-=======
-            &hints,
->>>>>>> v1.31.0
         )
         .await;
     }
@@ -339,7 +327,7 @@ pub(crate) async fn post(
                     email,
                     correct_server_name,
                     wrong_server_name,
-                    query_login_hint.raw_login_hint(),
+                    hints.login_hint.raw_login_hint(),
                 ),
             });
             return render(
@@ -353,7 +341,7 @@ pub(crate) async fn post(
                 &templates,
                 &homeserver,
                 &site_config,
-                query_login_hint,
+                &hints,
                 //:tchap: pass the Tchap config to filter the provider buttons
                 &tchap_config,
                 //:tchap: ProConnect-only verdict and login hint email for the notice
@@ -388,17 +376,13 @@ pub(crate) async fn post(
             &templates,
             &homeserver,
             &site_config,
-<<<<<<< HEAD
-            query_login_hint,
+            &hints,
             //:tchap: pass the Tchap config to filter the provider buttons
             &tchap_config,
             //:tchap: ProConnect-only verdict and login hint email for the notice
             proconnect_only,
             proconnect_login_hint,
             //:tchap:end
-=======
-            &hints,
->>>>>>> v1.31.0
         )
         .await;
     };
@@ -419,17 +403,13 @@ pub(crate) async fn post(
             &templates,
             &homeserver,
             &site_config,
-<<<<<<< HEAD
-            query_login_hint,
+            &hints,
             //:tchap: pass the Tchap config to filter the provider buttons
             &tchap_config,
             //:tchap: ProConnect-only verdict and login hint email for the notice
             proconnect_only,
             proconnect_login_hint,
             //:tchap:end
-=======
-            &hints,
->>>>>>> v1.31.0
         )
         .await;
     }
@@ -452,17 +432,13 @@ pub(crate) async fn post(
             &templates,
             &homeserver,
             &site_config,
-<<<<<<< HEAD
-            query_login_hint,
+            &hints,
             //:tchap: pass the Tchap config to filter the provider buttons
             &tchap_config,
             //:tchap: ProConnect-only verdict and login hint email for the notice
             proconnect_only,
             proconnect_login_hint,
             //:tchap:end
-=======
-            &hints,
->>>>>>> v1.31.0
         )
         .await;
     };
@@ -508,17 +484,13 @@ pub(crate) async fn post(
                 &templates,
                 &homeserver,
                 &site_config,
-<<<<<<< HEAD
-                query_login_hint,
+                &hints,
                 //:tchap: pass the Tchap config to filter the provider buttons
                 &tchap_config,
                 //:tchap: ProConnect-only verdict and login hint email for the notice
                 proconnect_only,
                 proconnect_login_hint,
                 //:tchap:end
-=======
-                &hints,
->>>>>>> v1.31.0
             )
             .await;
         }
@@ -668,17 +640,13 @@ async fn render(
     templates: &Templates,
     homeserver: &dyn HomeserverConnection,
     site_config: &SiteConfig,
-<<<<<<< HEAD
-    query_login_hint: QueryLoginHint,
+    hints: &LoginHints,
     //:tchap: used to filter the upstream providers shown on the login page
     tchap_config: &TchapConfig,
     //:tchap: ProConnect-only verdict and login hint email for the notice
     proconnect_only: bool,
     proconnect_login_hint: Option<&str>,
     //:tchap:end
-=======
-    hints: &LoginHints,
->>>>>>> v1.31.0
 ) -> Result<Response, InternalError> {
     let (csrf_token, cookie_jar) = cookie_jar.csrf_token(clock, rng);
     let providers = repo.upstream_oauth_provider().all_enabled().await?;
@@ -755,7 +723,6 @@ mod test {
     use mas_templates::escape_html;
     use oauth2_types::scope::OPENID;
     use sqlx::PgPool;
-<<<<<<< HEAD
     //:tchap:
     use url::Url;
     use wiremock::{
@@ -763,9 +730,7 @@ mod test {
         matchers::{method, path, query_param},
     };
     //:tchap:end
-=======
     use ulid::Ulid;
->>>>>>> v1.31.0
     use zeroize::Zeroizing;
 
     use crate::{

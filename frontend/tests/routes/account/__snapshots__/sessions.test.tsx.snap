@@ -5,24 +5,6 @@ exports[`Account sessions page > renders the page 1`] = `
   <div
     class="_layoutContainer_4402d3"
   >
-    <header
-      class="_headerTchap_a01974"
-    >
-      <div
-        class="_logoContainer_a01974"
-      >
-        <img
-          alt="Logo Tchap"
-          class="_logo_a01974"
-          src="https://www.tchap.gouv.fr/themes/tchap/img/logos/tchap-logo.svg"
-        />
-      </div>
-      <div
-        class="_title_a01974"
-      >
-        Tchap
-      </div>
-    </header>
     <div
       class="flex flex-col gap-6"
     >
@@ -70,12 +52,8 @@ exports[`Account sessions page > renders the page 1`] = `
       </button>
     </div>
     <footer
-      class="lasuite fr-footer"
+      class="_legalFooter_acfd2c"
     >
-<<<<<<< HEAD
-      <div
-        class="fr-container lasuite-container"
-=======
       <nav>
         <a
           class="_link_13esb_8"
@@ -106,24 +84,9 @@ exports[`Account sessions page > renders the page 1`] = `
       </nav>
       <p
         class="_imprint_acfd2c"
->>>>>>> v1.31.0
       >
-        <div
-          class="fr-footer__body"
-        >
-          <div
-            class="fr-footer__brand"
-          >
-            <p
-              class="fr-logo"
-            >
-              République
-              <br />
-              Française
-            </p>
-          </div>
-        </div>
-      </div>
+        All Rights Reserved. The Super Chat name, logo and device are registered trade marks of BigCorp Ltd.
+      </p>
     </footer>
   </div>
 </DocumentFragment>
@@ -134,24 +97,6 @@ exports[`Account sessions page > session limit > displays an error if they've hi
   <div
     class="_layoutContainer_4402d3 _wide_4402d3"
   >
-    <header
-      class="_headerTchap_a01974"
-    >
-      <div
-        class="_logoContainer_a01974"
-      >
-        <img
-          alt="Logo Tchap"
-          class="_logo_a01974"
-          src="https://www.tchap.gouv.fr/themes/tchap/img/logos/tchap-logo.svg"
-        />
-      </div>
-      <div
-        class="_title_a01974"
-      >
-        Tchap
-      </div>
-    </header>
     <div
       class="flex flex-col gap-10"
     >
@@ -1135,12 +1080,8 @@ exports[`Account sessions page > session limit > displays an error if they've hi
       </div>
     </div>
     <footer
-      class="lasuite fr-footer"
+      class="_legalFooter_acfd2c"
     >
-<<<<<<< HEAD
-      <div
-        class="fr-container lasuite-container"
-=======
       <nav>
         <a
           class="_link_13esb_8"
@@ -1171,24 +1112,9 @@ exports[`Account sessions page > session limit > displays an error if they've hi
       </nav>
       <p
         class="_imprint_acfd2c"
->>>>>>> v1.31.0
       >
-        <div
-          class="fr-footer__body"
-        >
-          <div
-            class="fr-footer__brand"
-          >
-            <p
-              class="fr-logo"
-            >
-              République
-              <br />
-              Française
-            </p>
-          </div>
-        </div>
-      </div>
+        All Rights Reserved. The Super Chat name, logo and device are registered trade marks of BigCorp Ltd.
+      </p>
     </footer>
   </div>
 </DocumentFragment>

@@ -10,19 +10,11 @@
     },
     "continue": "Continue",
     "@continue": {
-<<<<<<< HEAD
-      "context": "form_post.html:26:28-48, pages/consent.html:71:28-48, pages/device_link.html:54:28-48, pages/login.html:69:30-50, pages/reauth.html:32:28-48, pages/recovery/start.html:38:26-46, pages/register/steps/display_name.html:43:28-48, pages/register/steps/registration_token.html:41:28-48, pages/register/steps/verify_email.html:51:26-46, pages/sso.html:52:28-48"
-    },
-    "create_account": "Create Account",
-    "@create_account": {
-      "context": "pages/login.html:95:33-59, pages/upstream_oauth2/do_register.html:192:26-52"
-=======
       "context": "form_post.html:30:28-48, pages/consent.html:75:28-48, pages/device_link.html:58:28-48, pages/login.html:73:30-50, pages/reauth.html:36:28-48, pages/recovery/start.html:42:26-46, pages/register/steps/display_name.html:47:28-48, pages/register/steps/registration_token.html:45:28-48, pages/register/steps/verify_email.html:55:26-46, pages/sso.html:56:28-48"
     },
     "create_account": "Create Account",
     "@create_account": {
       "context": "pages/login.html:99:33-59, pages/upstream_oauth2/do_register.html:196:26-52"
->>>>>>> v1.31.0
     },
     "sign_in": "Sign in",
     "@sign_in": {
@@ -94,19 +86,11 @@
     },
     "password": "Password",
     "@password": {
-<<<<<<< HEAD
-      "context": "pages/login.html:57:37-57, pages/reauth.html:28:35-55"
-    },
-    "username": "Username",
-    "@username": {
-      "context": "pages/login.html:52:39-59, pages/upstream_oauth2/do_register.html:101:35-55, pages/upstream_oauth2/do_register.html:107:39-59"
-=======
       "context": "pages/login.html:61:37-57, pages/reauth.html:32:35-55"
     },
     "username": "Username",
     "@username": {
       "context": "pages/login.html:56:39-59, pages/upstream_oauth2/do_register.html:105:35-55, pages/upstream_oauth2/do_register.html:111:39-59"
->>>>>>> v1.31.0
     }
   },
   "error": {
@@ -462,79 +446,43 @@
     "login": {
       "call_to_register": "Don't have an account yet?",
       "@call_to_register": {
-<<<<<<< HEAD
-        "context": "pages/login.html:91:13-44"
-      },
-      "continue_with_provider": "Continue with %(provider)s",
-      "@continue_with_provider": {
-        "context": "pages/login.html:82:15-67",
-=======
         "context": "pages/login.html:95:13-44"
       },
       "continue_with_provider": "Continue with %(provider)s",
       "@continue_with_provider": {
         "context": "pages/login.html:86:15-67",
->>>>>>> v1.31.0
         "description": "Button to log in with an upstream provider"
       },
       "description": "Please sign in to continue:",
       "@description": {
-<<<<<<< HEAD
-        "context": "pages/login.html:30:29-55"
-      },
-      "forgot_password": "Forgot password?",
-      "@forgot_password": {
-        "context": "pages/login.html:62:35-65",
-=======
         "context": "pages/login.html:34:29-55"
       },
       "forgot_password": "Forgot password?",
       "@forgot_password": {
         "context": "pages/login.html:66:35-65",
->>>>>>> v1.31.0
         "description": "On the login page, link to the account recovery process"
       },
       "headline": "Sign in",
       "@headline": {
-<<<<<<< HEAD
-        "context": "pages/login.html:29:31-54"
-=======
         "context": "pages/login.html:13:30-53, pages/login.html:33:31-54"
->>>>>>> v1.31.0
       },
       "link": {
         "description": "Linking your <span class=\"break-keep text-links\">%(provider)s</span> account",
         "@description": {
-<<<<<<< HEAD
-          "context": "pages/login.html:25:29-75"
-        },
-        "headline": "Sign in to link",
-        "@headline": {
-          "context": "pages/login.html:23:31-59"
-=======
           "context": "pages/login.html:29:29-75"
         },
         "headline": "Sign in to link",
         "@headline": {
           "context": "pages/login.html:27:31-59"
->>>>>>> v1.31.0
         }
       },
       "no_login_methods": "No login methods available.",
       "@no_login_methods": {
-<<<<<<< HEAD
-        "context": "pages/login.html:101:11-42"
-      },
-      "username_or_email": "Username or Email",
-      "@username_or_email": {
-        "context": "pages/login.html:48:39-71"
-=======
         "context": "pages/login.html:105:11-42"
       },
       "username_or_email": "Username or Email",
       "@username_or_email": {
         "context": "pages/login.html:52:39-71"
->>>>>>> v1.31.0
       }
     },
     "navbar": {
