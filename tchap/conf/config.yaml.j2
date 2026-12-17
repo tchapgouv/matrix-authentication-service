@@ -254,7 +254,7 @@ upstream_oauth2:
       #userinfo_signed_response_alg: ES256 #only for proconnect
       {% if mas_upstream_provider_acr_claims %}
       additional_authorization_parameters:
-        claims: {{ mas_upstream_provider_acr_claims }}
+        claims: '{{ mas_upstream_provider_acr_claims }}' #json variables
       {% endif %}
       {% raw %}
       claims_imports:
