@@ -969,7 +969,7 @@ impl Route for StaticAsset {
     }
 }
 
-/// `GET|POST /graphql`
+/// `POST /graphql`
 pub struct GraphQL;
 
 impl SimpleRoute for GraphQL {

@@ -3503,7 +3503,7 @@ checksum = "dae608c151f68243f2b000364e1f7b186d9c29845f7d2d85bd31b9ad77ad552b"
 
 [[package]]
 name = "mas-axum-utils"
-version = "1.31.0"
+version = "1.31.1"
 dependencies = [
  "anyhow",
  "axum",
@@ -3538,7 +3538,7 @@ dependencies = [
 
 [[package]]
 name = "mas-cli"
-version = "1.31.0"
+version = "1.31.1"
 dependencies = [
  "anyhow",
  "axum",
@@ -3614,7 +3614,7 @@ dependencies = [
 
 [[package]]
 name = "mas-config"
-version = "1.31.0"
+version = "1.31.1"
 dependencies = [
  "anyhow",
  "camino",
@@ -3645,7 +3645,7 @@ dependencies = [
 
 [[package]]
 name = "mas-context"
-version = "1.31.0"
+version = "1.31.1"
 dependencies = [
  "console",
  "opentelemetry",
@@ -3663,7 +3663,7 @@ dependencies = [
 
 [[package]]
 name = "mas-data-model"
-version = "1.31.0"
+version = "1.31.1"
 dependencies = [
  "base64ct",
  "chrono",
@@ -3684,7 +3684,7 @@ dependencies = [
 
 [[package]]
 name = "mas-email"
-version = "1.31.0"
+version = "1.31.1"
 dependencies = [
  "async-trait",
  "lettre",
@@ -3695,7 +3695,7 @@ dependencies = [
 
 [[package]]
 name = "mas-handlers"
-version = "1.31.0"
+version = "1.31.1"
 dependencies = [
  "aide",
  "anyhow",
@@ -3778,7 +3778,7 @@ dependencies = [
 
 [[package]]
 name = "mas-http"
-version = "1.31.0"
+version = "1.31.1"
 dependencies = [
  "camino",
  "futures-util",
@@ -3799,7 +3799,7 @@ dependencies = [
 
 [[package]]
 name = "mas-i18n"
-version = "1.31.0"
+version = "1.31.1"
 dependencies = [
  "camino",
  "icu_datetime",
@@ -3819,7 +3819,7 @@ dependencies = [
 
 [[package]]
 name = "mas-i18n-scan"
-version = "1.31.0"
+version = "1.31.1"
 dependencies = [
  "camino",
  "clap",
@@ -3833,7 +3833,7 @@ dependencies = [
 
 [[package]]
 name = "mas-iana"
-version = "1.31.0"
+version = "1.31.1"
 dependencies = [
  "schemars 1.2.3",
  "serde",
@@ -3841,7 +3841,7 @@ dependencies = [
 
 [[package]]
 name = "mas-iana-codegen"
-version = "1.31.0"
+version = "1.31.1"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -3858,7 +3858,7 @@ dependencies = [
 
 [[package]]
 name = "mas-jose"
-version = "1.31.0"
+version = "1.31.1"
 dependencies = [
  "base64ct",
  "chrono",
@@ -3887,7 +3887,7 @@ dependencies = [
 
 [[package]]
 name = "mas-keystore"
-version = "1.31.0"
+version = "1.31.1"
 dependencies = [
  "aead 0.6.1",
  "base64ct",
@@ -3914,7 +3914,7 @@ dependencies = [
 
 [[package]]
 name = "mas-listener"
-version = "1.31.0"
+version = "1.31.1"
 dependencies = [
  "anyhow",
  "bytes",
@@ -3938,7 +3938,7 @@ dependencies = [
 
 [[package]]
 name = "mas-matrix"
-version = "1.31.0"
+version = "1.31.1"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -3948,7 +3948,7 @@ dependencies = [
 
 [[package]]
 name = "mas-matrix-synapse"
-version = "1.31.0"
+version = "1.31.1"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -3965,7 +3965,7 @@ dependencies = [
 
 [[package]]
 name = "mas-oidc-client"
-version = "1.31.0"
+version = "1.31.1"
 dependencies = [
  "assert_matches",
  "async-trait",
@@ -4002,7 +4002,7 @@ dependencies = [
 
 [[package]]
 name = "mas-policy"
-version = "1.31.0"
+version = "1.31.1"
 dependencies = [
  "anyhow",
  "arc-swap",
@@ -4019,7 +4019,7 @@ dependencies = [
 
 [[package]]
 name = "mas-router"
-version = "1.31.0"
+version = "1.31.1"
 dependencies = [
  "axum",
  "serde",
@@ -4031,7 +4031,7 @@ dependencies = [
 
 [[package]]
 name = "mas-spa"
-version = "1.31.0"
+version = "1.31.1"
 dependencies = [
  "camino",
  "serde",
@@ -4040,7 +4040,7 @@ dependencies = [
 
 [[package]]
 name = "mas-storage"
-version = "1.31.0"
+version = "1.31.1"
 dependencies = [
  "async-trait",
  "chrono",
@@ -4062,7 +4062,7 @@ dependencies = [
 
 [[package]]
 name = "mas-storage-pg"
-version = "1.31.0"
+version = "1.31.1"
 dependencies = [
  "async-trait",
  "chrono",
@@ -4094,7 +4094,7 @@ dependencies = [
 
 [[package]]
 name = "mas-tasks"
-version = "1.31.0"
+version = "1.31.1"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -4127,7 +4127,7 @@ dependencies = [
 
 [[package]]
 name = "mas-templates"
-version = "1.31.0"
+version = "1.31.1"
 dependencies = [
  "anyhow",
  "arc-swap",
@@ -4159,7 +4159,7 @@ dependencies = [
 
 [[package]]
 name = "mas-tower"
-version = "1.31.0"
+version = "1.31.1"
 dependencies = [
  "http",
  "opentelemetry",
@@ -4430,7 +4430,7 @@ dependencies = [
 
 [[package]]
 name = "oauth2-types"
-version = "1.31.0"
+version = "1.31.1"
 dependencies = [
  "assert_matches",
  "base64ct",
@@ -6839,7 +6839,7 @@ dependencies = [
 
 [[package]]
 name = "syn2mas"
-version = "1.31.0"
+version = "1.31.1"
 dependencies = [
  "anyhow",
  "arc-swap",
