@@ -67,7 +67,7 @@ pub const DEFAULT_ENCRYPTION_ENC_ALGORITHM: &JsonWebEncryptionEnc =
 #[must_use]
 pub fn is_allowed_redirect_uri_scheme(url: &Url) -> bool {
     //:tchap:
-    // 2026-12-18 Ugly quick patch 
+    // 2026-12-18 Ugly quick patch
     // Allow the Tchap app custom schemes, which have no period in the scheme
     // Those schemes are used by current version of tchap-desktop : 4.25.0
     if matches!(url.scheme(), "tchap" | "tchap-dev" | "tchap-preprod") {
@@ -1060,9 +1060,9 @@ mod tests {
         // Ok - Tchap app custom schemes
         let mut tchap_metadata = ClientMetadata::default();
         tchap_metadata.redirect_uris = Some(vec![
-            Url::parse("tchap-dev:/localhost").unwrap(),
-            Url::parse("tchap-preprod:/localhost").unwrap(),
-            Url::parse("tchap:/localhost").unwrap(),
+            Url::parse("tchap-dev:/tauri.localhost").unwrap(),
+            Url::parse("tchap-preprod:/tauri.localhost").unwrap(),
+            Url::parse("tchap:/tauri.localhost").unwrap(),
         ]);
         tchap_metadata.validate().unwrap();
         //:tchap:end
