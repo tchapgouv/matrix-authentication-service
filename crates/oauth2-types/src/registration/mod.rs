@@ -66,6 +66,14 @@ pub const DEFAULT_ENCRYPTION_ENC_ALGORITHM: &JsonWebEncryptionEnc =
 /// [RFC 8252 section 8.4]: https://www.rfc-editor.org/rfc/rfc8252#section-8.4
 #[must_use]
 pub fn is_allowed_redirect_uri_scheme(url: &Url) -> bool {
+    //:tchap:
+    // 2026-12-18 Ugly quick patch 
+    // Allow the Tchap app custom schemes, which have no period in the scheme
+    // Those schemes are used by current version of tchap-desktop : 4.25.0
+    if matches!(url.scheme(), "tchap" | "tchap-dev" | "tchap-preprod") {
+        return true;
+    }
+    //:tchap:end
     let is_private_use_scheme = !matches!(url.scheme(), "http" | "https");
     !is_private_use_scheme || url.scheme().contains('.')
 }
@@ -1047,6 +1055,17 @@ mod tests {
             Url::parse("http://localhost/my-client?oidc").unwrap(),
         ]);
         metadata.validate().unwrap();
+
+        //:tchap:
+        // Ok - Tchap app custom schemes
+        let mut tchap_metadata = ClientMetadata::default();
+        tchap_metadata.redirect_uris = Some(vec![
+            Url::parse("tchap-dev:/localhost").unwrap(),
+            Url::parse("tchap-preprod:/localhost").unwrap(),
+            Url::parse("tchap:/localhost").unwrap(),
+        ]);
+        tchap_metadata.validate().unwrap();
+        //:tchap:end
     }
 
     #[test]
