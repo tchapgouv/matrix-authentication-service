@@ -1696,7 +1696,7 @@ async fn sync_upstream_email_and_displayname(
     }
     repo.user_email().add(rng, clock, user, email).await?;
 
-    // update the user display name 
+    // update the user display name
     let mut job = ProvisionUserJob::new(user);
     if !provider.claims_imports.displayname.ignore() {
         let displayname_template = provider
