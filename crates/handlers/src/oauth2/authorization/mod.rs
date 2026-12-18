@@ -15,7 +15,7 @@ use axum_extra::extract::Query;
 use hyper::StatusCode;
 use mas_axum_utils::{GenericError, InternalError, SessionInfoExt, cookies::CookieJar};
 use mas_data_model::{AuthorizationCode, BoxClock, BoxRng, Pkce};
-use mas_router::{PostAuthAction, UrlBuilder};
+use mas_router::{LoginMethodHint, PostAuthAction, UrlBuilder};
 use mas_storage::{
     BoxRepository,
     oauth2::{OAuth2AuthorizationGrantRepository, OAuth2ClientRepository},
@@ -24,6 +24,7 @@ use mas_templates::Templates;
 use oauth2_types::{
     errors::{ClientError, ClientErrorCode},
     pkce,
+    registration::is_allowed_redirect_uri_scheme,
     requests::{AuthorizationRequest, GrantType, Prompt, ResponseMode},
     response_type::ResponseType,
 };
@@ -53,6 +54,9 @@ pub enum RouteError {
 
     #[error("invalid redirect uri")]
     UnknownRedirectUri(#[from] mas_data_model::InvalidRedirectUriError),
+
+    #[error("redirect uri uses a disallowed scheme")]
+    DisallowedRedirectUriScheme,
 }
 
 impl IntoResponse for RouteError {
@@ -62,7 +66,8 @@ impl IntoResponse for RouteError {
             e @ (Self::ClientNotFound
             | Self::InvalidResponseMode
             | Self::IntoCallbackDestination(_)
-            | Self::UnknownRedirectUri(_)) => {
+            | Self::UnknownRedirectUri(_)
+            | Self::DisallowedRedirectUriScheme) => {
                 GenericError::new(StatusCode::BAD_REQUEST, e).into_response()
             }
         }
@@ -82,6 +87,11 @@ pub(crate) struct Params {
 
     #[serde(flatten)]
     pkce: Option<pkce::AuthorizationRequest>,
+
+    /// Which login method the client would like us to use. MAS-specific, so
+    /// not part of the [`AuthorizationRequest`] wire type.
+    #[serde(rename = "io.element.login_method")]
+    login_method: Option<LoginMethodHint>,
 }
 
 /// Given a list of response types and an optional user-defined response mode,
@@ -138,6 +148,9 @@ pub(crate) async fn get(
     let redirect_uri = client
         .resolve_redirect_uri(&params.auth.redirect_uri)?
         .clone();
+    if !is_allowed_redirect_uri_scheme(&redirect_uri) {
+        return Err(RouteError::DisallowedRedirectUriScheme);
+    }
     let response_type = params.auth.response_type;
     let response_mode = resolve_response_mode(&response_type, params.auth.response_mode)?;
 
@@ -276,6 +289,7 @@ pub(crate) async fn get(
                     // Client asked for a registration, show the registration prompt
                     repo.save().await?;
 
+                    // TODO: forward `login_method` once the registration page honours it
                     url_builder
                         .redirect(&mas_router::Register::and_then(continue_grant))
                         .into_response()
@@ -292,6 +306,10 @@ pub(crate) async fn get(
                     } else {
                         url
                     };
+
+                    if let Some(login_method) = params.login_method {
+                        url = url.with_login_method(login_method);
+                    }
 
                     url_builder.redirect(&url).into_response()
                 }
@@ -327,4 +345,153 @@ pub(crate) async fn get(
     };
 
     Ok((cookie_jar, response).into_response())
+}
+
+#[cfg(test)]
+mod test {
+    use hyper::{Request, StatusCode, header::LOCATION};
+    use mas_data_model::AuthorizationGrant;
+    use mas_router::{LoginMethodHint, Route, SimpleRoute};
+    use mas_storage::{RepositoryAccess, oauth2::OAuth2AuthorizationGrantRepository};
+    use oauth2_types::{registration::ClientRegistrationResponse, requests::GrantType};
+    use sqlx::PgPool;
+    use ulid::Ulid;
+
+    use crate::test_utils::{RequestBuilderExt, ResponseExt, TestState, setup};
+
+    const PROVIDER_ID: &str = "01HFRQFT5QFMJFGF01P7JAV2ME";
+
+    /// Register a client which can do the authorization code flow, and return
+    /// its client id.
+    async fn client(state: &TestState) -> String {
+        let request =
+            Request::post(mas_router::OAuth2RegistrationEndpoint::PATH).json(serde_json::json!({
+                "client_uri": "https://example.com/",
+                "redirect_uris": ["https://example.com/callback"],
+                "token_endpoint_auth_method": "none",
+                "response_types": ["code"],
+                "grant_types": ["authorization_code"],
+            }));
+
+        let response = state.request(request).await;
+        response.assert_status(StatusCode::CREATED);
+        let registration: ClientRegistrationResponse = response.json();
+        registration.client_id
+    }
+
+    fn authorize_url(client_id: &str, extra: &str) -> String {
+        format!(
+            "/authorize?response_type=code&client_id={client_id}\
+             &redirect_uri=https%3A%2F%2Fexample.com%2Fcallback&scope=openid&state=state{extra}"
+        )
+    }
+
+    fn location(response: &hyper::Response<String>) -> &str {
+        response
+            .headers()
+            .get(LOCATION)
+            .expect("missing Location header")
+            .to_str()
+            .unwrap()
+    }
+
+    /// Load the grant the `/login` or `/register` redirect continues.
+    async fn grant_from_redirect(state: &TestState, location: &str) -> AuthorizationGrant {
+        let id: Ulid = location
+            .split("id=")
+            .nth(1)
+            .expect("no grant id in the redirect")
+            .split('&')
+            .next()
+            .unwrap()
+            .parse()
+            .unwrap();
+
+        let mut repo = state.repository().await.unwrap();
+        repo.oauth2_authorization_grant()
+            .lookup(id)
+            .await
+            .unwrap()
+            .unwrap()
+    }
+
+    #[sqlx::test(migrator = "mas_storage_pg::MIGRATOR")]
+    async fn test_login_method_hint_forwarded_to_login(pool: PgPool) {
+        setup();
+        let state = TestState::from_pool(pool).await.unwrap();
+        let client_id = client(&state).await;
+
+        let request = Request::get(authorize_url(
+            &client_id,
+            &format!("&io.element.login_method=upstream-oauth2:{PROVIDER_ID}"),
+        ))
+        .empty();
+        let response = state.request(request).await;
+        response.assert_status(StatusCode::SEE_OTHER);
+
+        let location = location(&response).to_owned();
+        assert!(location.starts_with("/login?"), "location: {location}");
+        let grant = grant_from_redirect(&state, &location).await;
+        assert_eq!(
+            location,
+            mas_router::Login::and_continue_grant(grant.id)
+                .with_login_method(LoginMethodHint::UpstreamOAuth2(
+                    Ulid::from_string(PROVIDER_ID).unwrap()
+                ))
+                .path_and_query()
+        );
+    }
+
+    #[sqlx::test(migrator = "mas_storage_pg::MIGRATOR")]
+    async fn test_reject_existing_client_with_disallowed_redirect_uri_scheme(pool: PgPool) {
+        setup();
+        let state = TestState::from_pool(pool).await.unwrap();
+
+        let redirect_uri = "javascript:/callback";
+
+        let mut repo = state.repository().await.unwrap();
+        let (client, _) = repo
+            .oauth2_client()
+            .add_or_reuse(
+                &mut state.rng(),
+                &state.clock,
+                vec![redirect_uri.parse().unwrap()],
+                None,
+                None,
+                None,
+                vec![GrantType::AuthorizationCode],
+                None,
+                None,
+                Some("https://javascript/".parse().unwrap()),
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+            )
+            .await
+            .unwrap();
+        repo.save().await.unwrap();
+
+        let query = url::form_urlencoded::Serializer::new(String::new())
+            .append_pair("response_type", "code")
+            .append_pair("client_id", &client.client_id)
+            .append_pair("redirect_uri", redirect_uri)
+            .append_pair("scope", "openid")
+            .append_pair("state", "some-state")
+            .append_pair("response_mode", "form_post")
+            .append_pair("prompt", "none")
+            .finish();
+
+        let response = state
+            .request(Request::get(format!("https://example.com/authorize?{query}")).empty())
+            .await;
+
+        response.assert_status(StatusCode::BAD_REQUEST);
+        assert!(!response.body().contains("javascript:"));
+    }
 }

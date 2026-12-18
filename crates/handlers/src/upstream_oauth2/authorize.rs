@@ -135,8 +135,7 @@ pub(crate) async fn start_authorization(
 
     let raw_parameters: BTreeMap<String, String> = downstream_grant
         .as_ref()
-        .map(|grant| grant.raw_parameters.clone())
-        .unwrap_or_default();
+        .map_or_default(|grant| grant.raw_parameters.clone());
 
     // Back-compat: honour `forward_login_hint` as long as the operator
     // hasn't explicitly added a `login_hint` template entry to
@@ -416,7 +415,7 @@ mod tests {
             false,
         )
         .collect::<Vec<_>>();
-        assert!(rendered.is_empty());
+        assert_eq!(rendered, []);
     }
 
     /// Create an upstream provider that forwards `prompt=login` only when the
@@ -641,9 +640,13 @@ mod tests {
         response.assert_status(StatusCode::SEE_OTHER);
 
         // Find the current browser session's GraphQL ID.
-        let request = cookies.with_cookies(Request::post("/graphql").json(serde_json::json!({
-            "query": "query { viewerSession { ... on BrowserSession { id } } }",
-        })));
+        let request = cookies.with_cookies(
+            Request::post("/graphql")
+                .header("sec-fetch-site", "same-origin")
+                .json(serde_json::json!({
+                    "query": "query { viewerSession { ... on BrowserSession { id } } }",
+                })),
+        );
         let response = state.request(request).await;
         cookies.save_cookies(&response);
         response.assert_status(StatusCode::OK);
@@ -655,10 +658,14 @@ mod tests {
 
         // End the current browser session, which makes the GraphQL HTTP layer
         // clear (and mark logged-out) the session cookie.
-        let request = cookies.with_cookies(Request::post("/graphql").json(serde_json::json!({
-            "query": "mutation($id: ID!) { endBrowserSession(input: { browserSessionId: $id }) { status } }",
-            "variables": { "id": session_id },
-        })));
+        let request = cookies.with_cookies(
+            Request::post("/graphql")
+                .header("sec-fetch-site", "same-origin")
+                .json(serde_json::json!({
+                    "query": "mutation($id: ID!) { endBrowserSession(input: { browserSessionId: $id }) { status } }",
+                    "variables": { "id": session_id },
+                })),
+        );
         let response = state.request(request).await;
         cookies.save_cookies(&response);
         response.assert_status(StatusCode::OK);

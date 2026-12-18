@@ -31,7 +31,7 @@ USE OR OTHER DEALINGS IN THE SOFTWARE.
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Tchap</title>
+    <title data-static>{{ branding.service_name }}</title>
     <!-- :tchap: -->
     <link rel="icon" href="https://www.tchap.gouv.fr/vector-icons/favicon.ico">
     <!-- :tchap: -->
@@ -41,6 +41,9 @@ USE OR OTHER DEALINGS IN THE SOFTWARE.
   </head>
 
   <body>
-    <div id="root" data-root="{{ app_config.root }}" data-graphql-endpoint="{{ app_config.graphqlEndpoint }}"></div>
+    <div id="root" data-root="{{ app_config.root }}" data-graphql-endpoint="{{ app_config.graphqlEndpoint }}" data-service-name="{{ branding.service_name }}"></div>
+    <div id="root-error" class="critical-notice" hidden>
+      {{ _("mas.loading_failed") }}
+    </div>
   </body>
 </html>

@@ -18,12 +18,8 @@ sh ./misc/update.sh
 cargo +nightly fmt
 
 # unit tests
-#export DATABASE_URL=postgresql://postgres:postgres@localhost:5439/postgres
-#cargo test --workspace
-#export DATABASE_URL=postgresql://postgres:postgres@localhost:5439/postgres; cargo test --lib views::register::password::tests::test_register
+# use ./tests.sh
 
-# should not be necessary if main_tchap is closed enough to the version in Element CI
-#rustup default 1.96
 
 # clippy
 unset DATABASE_URL

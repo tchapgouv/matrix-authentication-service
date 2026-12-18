@@ -252,8 +252,10 @@ upstream_oauth2:
       #id_token_signed_response_alg: ES256 #only for proconnect
       #fetch_userinfo: true #only for proconnect
       #userinfo_signed_response_alg: ES256 #only for proconnect
-      #additional_authorization_parameters:  #only for proconnect
-      #  acr_values: eidas1  #only for proconnect
+      {% if mas_upstream_provider_acr_claims %}
+      additional_authorization_parameters:
+        claims: '{{ mas_upstream_provider_acr_claims }}' #json variables
+      {% endif %}
       {% raw %}
       claims_imports:
         skip_confirmation: true
@@ -401,6 +403,9 @@ experimental:
     expire_oauth_sessions: true
     expire_user_sessions: false
 
+branding:
+  service_name: Tchap
+
 tchap:
   identity_server_url: "{{ matrix_authentication_identity_server_url }}"
 {% if mas_upstream_provider_enabled %}
@@ -419,7 +424,6 @@ tchap:
   allow_account_reactivation: {{mas_allow_account_reactivation}}
   login_button_provider_id: "{{ mas_moncompte_provider_id }}"
   update_sso_email_on_login: {{ mas_update_sso_email_on_login }}
-
 {% endif %}
 
 

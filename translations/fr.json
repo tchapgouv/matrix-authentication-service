@@ -7,11 +7,10 @@
     "sign_in": "Se connecter",
     "sign_out": "Se déconnecter",
     "skip": "Passer",
-    "start_over": "Recommencer"
+    "start_over": "Recommencer",
+    "submit": "Soumettre"
   },
   "app": {
-    "human_name": "Matrix Authentication Service",
-    "name": "matrix-authentication-service",
     "technical_description": "Document de découverte OpenID Connect : <a class=\"cpd-link\" data-kind=\"primary\" href=\"%(discovery_url)s\">%(discovery_url)s</a>"
   },
   "branding": {

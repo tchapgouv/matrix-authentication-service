@@ -7,6 +7,10 @@ Please see LICENSE files in the repository root for full details.
 
 {% extends "base.html" %}
 
+{% block title -%}
+  {{ _("app.page_title", page=_("mas.choose_display_name.headline"), service=branding.service_name) }}
+{%- endblock title %}
+
 {% block content %}
   <header class="page-heading">
     <div class="icon">
@@ -47,11 +51,11 @@ Please see LICENSE files in the repository root for full details.
     <!-- :tchap: -->
     <div class="hidden">
     <!-- :tchap: -->
-      <form method="POST" class="cpd-form-root">
-        <input type="hidden" name="csrf" value="{{ csrf_token }}" />
-        <input type="hidden" name="action" value="skip" />
-        {{ button.button(text=_("action.skip"), kind="tertiary") }}
-      </form>
+    <form method="POST" class="cpd-form-root">
+      <input type="hidden" name="csrf" value="{{ csrf_token }}" />
+      <input type="hidden" name="action" value="skip" />
+      {{ button.button(text=_("action.skip"), kind="tertiary") }}
+    </form>
     </div>
   </div>
 {% endblock content %}

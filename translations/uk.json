@@ -10,8 +10,7 @@
     "start_over": "Розпочати знову"
   },
   "app": {
-    "human_name": "Matrix Authentication Service",
-    "name": "matrix-authentication-service",
+    "page_title": "%(page)s • %(service)s",
     "technical_description": "Документ виявлення OpenID Connect: \n<a class=\"cpd-link\" data-kind=\"primary\" href=\"%(discovery_url)s\">\n%(discovery_url)s\n</a>"
   },
   "branding": {
@@ -136,7 +135,7 @@
       "rate_limit_exceeded": "Ви зробили забагато запитів за короткий проміжок часу. Зачекайте кілька хвилин і повторіть спробу.",
       "username_all_numeric": "Ім'я користувача не може складатися тільки з цифр",
       "username_banned": "Ім'я користувача заборонено політикою сервера",
-      "username_invalid_chars": "Ім'я користувача містить недійсні символи. Використовуйте малі літери, цифри та символи . _ - + / =",
+      "username_invalid_chars": "Ім'я користувача містить недопустимі символи. Використовуйте малі букви, цифри та символи . _ - + / =",
       "username_not_allowed": "Ім'я користувача не дозволено політикою сервера",
       "username_taken": "Це ім'я користувача вже зайнято",
       "username_too_long": "Ім'я користувача задовге",
@@ -171,6 +170,12 @@
     },
     "not_you": "Не %(username)s?",
     "or_separator": "або",
+    "page_titles": {
+      "account_already_linked": "Обліковий запис уже пов'язано",
+      "allow_access": "Надати доступ",
+      "link_device": "Пов'язати пристрій",
+      "verify_identity": "Підтвердьте свою ідентичність"
+    },
     "policy_violation": {
       "admin_scope_not_allowed": {
         "description": "Цей застосунок вимагає прав адміністратора. Увійдіть за допомогою облікового запису адміністратора, щоб продовжити.",
