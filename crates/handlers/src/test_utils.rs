@@ -37,15 +37,15 @@ use mas_data_model::{
     BoxClock,
     BoxRng,
     SiteConfig,
+    //:tchap:
+    TchapConfig,
+    //:tchap: end
     UpstreamOAuthProvider,
     UpstreamOAuthProviderClaimsImports,
     UpstreamOAuthProviderDiscoveryMode,
     UpstreamOAuthProviderOnBackchannelLogout,
     UpstreamOAuthProviderPkceMode,
     UpstreamOAuthProviderTokenAuthMethod,
-    //:tchap:
-    TchapConfig,
-    //:tchap: end
     clock::MockClock,
 };
 use mas_email::{MailTransport, Mailer};

@@ -39,6 +39,7 @@ do not need tags.
 | 17 | ProConnect-only registration | `policies/register/register_proconnect.rego`, `crates/policy/src/lib.rs`, `crates/handlers/src/views/register/mod.rs`, `crates/templates/src/context.rs`, `tchap/resources/templates/pages/register/index.html`, `tchap/resources/translations/{fr,en}.json` |
 | 18 | Optional policy data reload kill switch | `crates/cli/src/util.rs` |
 | 19 | ProConnect-only login (password gating by email domain) | `policies/login/login_proconnect.rego`, `crates/policy/src/lib.rs`, `crates/handlers/src/views/login.rs`, `crates/tchap/src/lib.rs`, `crates/templates/src/context.rs`, `tchap/resources/templates/pages/login.html`, `tchap/resources/translations/{fr,en}.json` |
+| 20 | Tchap app custom redirect URI schemes for Tchap desktop apps | `crates/oauth2-types/src/registration/mod.rs` (`is_allowed_redirect_uri_scheme`) |
 
 ## Detail sections
 
@@ -362,6 +363,17 @@ Note: `tchap/pre-commit-check.sh` does **not** rebuild the OPA WASM bundle;
 run `make -C policies DOCKER=1 policy.wasm test lint` after any `.rego` change
 before running `cargo test` (the WASM is gitignored, and
 `PolicyFactory::load` fails with `MissingEntrypoint` if the bundle is stale).
+
+### 20. Tchap app custom redirect URI schemes
+
+`is_allowed_redirect_uri_scheme` accepts the Tchap mobile/desktop app custom
+schemes `tchap:`, `tchap-dev:` and `tchap-preprod:` in addition to the upstream
+rules (http/https, or private-use scheme containing a period). This applies both
+at client registration (`ClientMetadata::validate`) and at the `/authorize`
+endpoint, since both call this function.
+
+Files:
+- [crates/oauth2-types/src/registration/mod.rs](../crates/oauth2-types/src/registration/mod.rs) (`is_allowed_redirect_uri_scheme`, `:tchap:` tagged; test case in `validate_redirect_uris`)
 
 ## Excluded files (Tchap-only, no upstream counterpart)
 

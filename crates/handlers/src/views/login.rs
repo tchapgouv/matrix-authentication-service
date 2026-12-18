@@ -723,14 +723,14 @@ mod test {
     use mas_templates::escape_html;
     use oauth2_types::scope::OPENID;
     use sqlx::PgPool;
+    //:tchap:end
+    use ulid::Ulid;
     //:tchap:
     use url::Url;
     use wiremock::{
         Mock, MockServer, ResponseTemplate,
         matchers::{method, path, query_param},
     };
-    //:tchap:end
-    use ulid::Ulid;
     use zeroize::Zeroizing;
 
     use crate::{
