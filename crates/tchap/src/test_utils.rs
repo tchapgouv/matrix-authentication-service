@@ -36,5 +36,6 @@ pub fn test_tchap_config() -> TchapConfig {
         tchap_app_link: Url::parse("https://test").unwrap(),
         allow_account_reactivation: true,
         login_button_provider_id: String::new(),
+        update_sso_email_on_login: true,
     }
 }

@@ -42,6 +42,11 @@ pub struct TchapConfig {
 
     /// When set, only this upstream provider gets a button on the login page.
     pub login_button_provider_id: String,
+
+    /// On SSO login with an already-linked account, sync the user's email and
+    /// display name from the upstream claims when they changed (same sub,
+    /// new email). The MXID is kept unchanged.
+    pub update_sso_email_on_login: bool,
 }
 
 #[derive(PartialEq, Eq, Clone, Debug)]
