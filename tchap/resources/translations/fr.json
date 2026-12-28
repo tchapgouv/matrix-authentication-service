@@ -210,7 +210,7 @@
       "heading": "Demande refusée",
       "logged_as": "Connecté en tant que <span class=\"font-semibold\">%(username)s</span>",
       "too_many_sessions": {
-        "description": "Vous avez déjà connecté votre compte au nombre maximum d'appareils. Pour continuer, <span class=\"font-semibold\">supprimez %(num_devices_to_remove)s de vos appareils existants</span> et reconnectez-vous.",
+        "description": "Vous avez déjà connecté votre compte au nombre maximum d'appareils. Pour continuer, <span class=\"font-semibold\">supprimez %(num_devices_to_remove)s de vos appareils existants</span> : cliquez sur « Gérer les appareils » ci-dessous, puis sur « Supprimer l’appareil » pour chaque appareil à retirer. Ensuite, reconnectez-vous.",
         "heading": "Limite d'appareils atteinte",
         "manage_devices": "Gérer les appareils"
       }
