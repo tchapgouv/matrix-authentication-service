@@ -40,6 +40,7 @@ do not need tags.
 | 18 | Optional policy data reload kill switch | `crates/cli/src/util.rs` |
 | 19 | ProConnect-only login (password gating by email domain) | `policies/login/login_proconnect.rego`, `crates/policy/src/lib.rs`, `crates/handlers/src/views/login.rs`, `crates/tchap/src/lib.rs`, `crates/templates/src/context.rs`, `tchap/resources/templates/pages/login.html`, `tchap/resources/translations/{fr,en}.json` |
 | 20 | Tchap app custom redirect URI schemes for Tchap desktop apps | `crates/oauth2-types/src/registration/mod.rs` (`is_allowed_redirect_uri_scheme`) |
+| 21 | Device limit login page explains how to remove a device | `tchap/resources/translations/{fr,en}.json` |
 
 ## Detail sections
 
@@ -374,6 +375,13 @@ endpoint, since both call this function.
 
 Files:
 - [crates/oauth2-types/src/registration/mod.rs](../crates/oauth2-types/src/registration/mod.rs) (`is_allowed_redirect_uri_scheme`, `:tchap:` tagged; test case in `validate_redirect_uris`)
+
+### 21. Device limit login page
+
+The message shown when the device limit is reached explains how to remove a device.
+
+Files:
+- [tchap/resources/translations/{fr,en}.json](../tchap/resources/translations/fr.json) (`mas.policy_violation.too_many_sessions.description`)
 
 ## Excluded files (Tchap-only, no upstream counterpart)
 
